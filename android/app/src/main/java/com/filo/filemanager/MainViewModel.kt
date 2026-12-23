@@ -1,5 +1,6 @@
 package com.filo.filemanager
 
+import com.filo.filemanager.R
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -472,6 +473,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun showToast(message: String) {
         viewModelScope.launch {
             _snackbarMessage.emit(message)
+        }
+    }
+
+    fun showToastRes(@androidx.annotation.StringRes resId: Int, vararg args: Any) {
+        viewModelScope.launch {
+            _snackbarMessage.emit(
+                if (args.isEmpty()) getApplication<Application>().getString(resId)
+                else getApplication<Application>().getString(resId, *args)
+            )
         }
     }
 
@@ -1776,18 +1786,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun silentInstallApk(path: String, downgrade: Boolean, forceUninstall: Boolean = false) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (forceUninstall) {
-                _snackbarMessage.emit("Uninstalling previous version...")
+                showToastRes(R.string.msg_uninstalling_prev)
                 val pkgName = repository.getPackageNameFromApk(path)
                 if (pkgName != null) {
                     repository.uninstallApkSilent(pkgName)
                 }
             }
-            _snackbarMessage.emit("Installing app in background...")
+            showToastRes(R.string.msg_installing_bg)
             val (success, output) = repository.installApkSilent(path, downgrade)
             if (success) {
-                _snackbarMessage.emit("Successfully installed app")
+                showToastRes(R.string.msg_install_success)
             } else {
-                _snackbarMessage.emit("Failed to install app silently")
+                showToastRes(R.string.msg_install_silent_failed)
             }
         }
     }
@@ -1795,7 +1805,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun batchInstallApks(paths: List<String>, downgrade: Boolean, silent: Boolean, forceUninstall: Boolean = false) {
         viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
             if (silent || downgrade) {
-                _snackbarMessage.emit("Starting batch installation...")
+                showToastRes(R.string.msg_batch_install_start)
                 var successCount = 0
                 for (path in paths) {
                     if (forceUninstall) {
@@ -1807,9 +1817,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val (success, _) = repository.installApkSilent(path, downgrade)
                     if (success) successCount++
                 }
-                _snackbarMessage.emit("Successfully installed $successCount of ${paths.size} apps")
+                showToastRes(R.string.msg_batch_install_done, successCount, paths.size)
             } else {
-                _snackbarMessage.emit("Batch install needs Shizuku for automation — use Silent mode instead.")
+                showToastRes(R.string.msg_batch_needs_shizuku)
             }
         }
     }
@@ -2332,7 +2342,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 repository.moveToTrash(pathsToTrash)
                 val retentionValue = _state.value.recycleBinRetentionValue
                 val retentionUnit = _state.value.recycleBinRetentionUnit
-                _snackbarMessage.emit("Moved to recycle bin and will delete within $retentionValue $retentionUnit")
+                showToastRes(R.string.msg_moved_to_trash, retentionValue, retentionUnit)
             }
             if (pathsToDeletePermanently.isNotEmpty()) {
                 // Not in trash, permanent delete
@@ -2341,7 +2351,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             if (driveError != null) {
-                _snackbarMessage.emit("Failed to delete some Google Drive files: $driveError")
+                showToastRes(R.string.msg_drive_delete_failed, driveError)
             }
             
             val deletedPaths = (pathsToTrash + pathsToDeletePermanently).toSet()
@@ -2435,7 +2445,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
         val filesToOrganise = _state.value.files.filter { !it.isEmptyFolder && it.type != "folder" }
         if (filesToOrganise.isEmpty()) {
-            viewModelScope.launch { _snackbarMessage.emit("No files to organise") }
+            viewModelScope.launch { showToastRes(R.string.msg_no_files_to_organise) }
             return
         }
 
@@ -2482,7 +2492,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             val totalOps = docsFiles.size + imagesFiles.size + apksFiles.size + musicFiles.size + videosFiles.size
             if (totalOps == 0) {
                 _state.update { it.copy(organiseProgress = null) }
-                _snackbarMessage.emit("No matching files found to organise")
+                showToastRes(R.string.msg_no_matching_files)
                 return@launch
             }
 
@@ -2508,12 +2518,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 moveGroup(musicFiles, musicDest)
                 moveGroup(videosFiles, videosDest)
                 
-                _snackbarMessage.emit("Files successfully organised")
+                showToastRes(R.string.msg_organise_success)
                 _state.update { it.copy(organiseProgress = null) }
                 loadFiles(currentPath)
             } catch (e: Exception) {
                 e.printStackTrace()
-                _snackbarMessage.emit("Error organising files: ${e.message}")
+                showToastRes(R.string.msg_organise_error, e.message ?: "")
                 _state.update { it.copy(organiseProgress = null) }
                 loadFiles(currentPath)
             }
@@ -2551,7 +2561,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 loadFiles(_state.value.location)
             }
             updateStorageStats()
-            _snackbarMessage.emit("Restored from Recycle Bin")
+            showToastRes(R.string.msg_restored_from_trash)
         }
     }
 
@@ -2579,7 +2589,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 loadRecentFiles()
             } else {
                 setErrorMessage("Failed to rename file")
-                _snackbarMessage.emit("Failed to rename file")
+                showToastRes(R.string.msg_rename_failed)
             }
         }
     }
@@ -2616,9 +2626,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             withContext(Dispatchers.Main) {
                 if (successCount > 0) {
                     val msg = if (isUnhide) {
-                        "$successCount item${if (successCount > 1) "s" else ""} unhidden"
+                        getApplication<Application>().getString(R.string.msg_n_unhidden, successCount)
                     } else {
-                        "$successCount item${if (successCount > 1) "s" else ""} hidden"
+                        getApplication<Application>().getString(R.string.msg_n_hidden, successCount)
                     }
                     showToast(msg)
                     loadFiles(_state.value.location)
@@ -2714,9 +2724,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } else if (conflict.successCount > 0) {
             viewModelScope.launch(Dispatchers.Main) {
                 val msg = if (conflict.isUnhide) {
-                    "${conflict.successCount} item${if (conflict.successCount > 1) "s" else ""} unhidden"
+                    getApplication<Application>().getString(R.string.msg_n_unhidden, conflict.successCount)
                 } else {
-                    "${conflict.successCount} item${if (conflict.successCount > 1) "s" else ""} hidden"
+                    getApplication<Application>().getString(R.string.msg_n_hidden, conflict.successCount)
                 }
                 showToast(msg)
                 loadFiles(_state.value.location)
@@ -2886,7 +2896,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             loadRecentFiles()
             if (anyFailed) {
                 setErrorMessage("Failed to rename some files")
-                _snackbarMessage.emit("Failed to rename some files")
+                showToastRes(R.string.msg_rename_some_failed)
             }
         }
     }
@@ -3203,7 +3213,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
             if (files.isEmpty()) {
                 withContext(Dispatchers.Main) {
-                    showToast("No readable files in shared content")
+                    showToastRes(R.string.msg_no_readable_shared)
                 }
                 return@launch
             }
@@ -3312,7 +3322,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     setLocation(destDir.absolutePath, folderName)
                     reload()
                 } else {
-                    showToast("Failed to save incoming files. Permission or IO error.")
+                    showToastRes(R.string.msg_save_incoming_failed)
                 }
             }
         }
@@ -3402,12 +3412,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             } catch (e: SecurityException) {
                 android.util.Log.e("MainViewModel", "SecurityException opening file from intent: $uri", e)
                 withContext(Dispatchers.Main) {
-                    showToast("Permission denied opening shared file")
+                    showToastRes(R.string.msg_shared_permission_denied)
                 }
             } catch (e: Exception) {
                 android.util.Log.e("MainViewModel", "Error opening file from intent: $uri", e)
                 withContext(Dispatchers.Main) {
-                    showToast("Unable to open file: ${e.localizedMessage ?: "Unknown error"}")
+                    showToastRes(R.string.msg_cannot_open_file, e.localizedMessage ?: "")
                 }
             }
         }
@@ -3990,12 +4000,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 AuthReason.LOCK_FILE -> {
                     repository.setLocked(path, true)
                     loadFiles(_state.value.location)
-                    _snackbarMessage.emit("Item locked successfully")
+                    showToastRes(R.string.msg_item_locked)
                 }
                 AuthReason.UNLOCK_FILE -> {
                     repository.setLocked(path, false)
                     loadFiles(_state.value.location)
-                    _snackbarMessage.emit("Item unlocked successfully")
+                    showToastRes(R.string.msg_item_unlocked)
                 }
                 AuthReason.OPEN_FILE -> {
                     val file = if (fileId != null) {
@@ -4028,7 +4038,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         isDefaultLockPassword = false
                     )
                 }
-                _snackbarMessage.emit("Password updated successfully")
+                showToastRes(R.string.msg_password_updated)
             } else {
                 _state.update { it.copy(securitySettingsErrorMessage = "Old password is wrong") }
             }
@@ -4100,7 +4110,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .map { it.path }
 
             if (localPaths.isEmpty()) {
-                _snackbarMessage.emit("Vault only supports local device files")
+                showToastRes(R.string.msg_vault_local_only)
                 return@launch
             }
 
@@ -4121,11 +4131,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         isSelectionMode = false
                     )
                 }
-                _snackbarMessage.emit("Moved $movedCount item${if (movedCount > 1) "s" else ""} safely to Vault")
+                showToastRes(R.string.msg_moved_n_to_vault, movedCount)
                 loadFiles(_state.value.location)
                 updateStorageStats()
             } else {
-                _snackbarMessage.emit("Couldn't move selected items to Vault")
+                showToastRes(R.string.msg_vault_move_failed)
             }
         }
     }
@@ -4134,7 +4144,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val restored = repository.restoreFromVault(encodedNames)
             if (restored > 0) {
-                _snackbarMessage.emit("Restored $restored item${if (restored > 1) "s" else ""} from Vault")
+                showToastRes(R.string.msg_restored_n_vault, restored)
                 _state.update { it.copy(folderCache = persistentMapOf()) }
                 loadFiles(_state.value.location)
                 updateStorageStats()
@@ -4147,7 +4157,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val deleted = repository.permanentlyDeleteVault(encodedNames)
             if (deleted > 0) {
-                _snackbarMessage.emit("Deleted $deleted item${if (deleted > 1) "s" else ""} from Vault")
+                showToastRes(R.string.msg_deleted_n_vault, deleted)
                 updateStorageStats()
             }
             loadVaultFiles()
@@ -4221,7 +4231,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                         _state.update { it.copy(smbState = it.smbState.copy(connectionStatus = ConnectionStatus.Error, error = smbError)) }
-                        _snackbarMessage.emit("SMB Error: $smbError")
+                        showToastRes(R.string.msg_smb_error, smbError)
                     }
                 }
             }
@@ -4301,7 +4311,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                         _state.update { it.copy(ftpState = it.ftpState.copy(connectionStatus = ConnectionStatus.Error, error = ftpError)) }
-                        _snackbarMessage.emit("FTP Error: $ftpError")
+                        showToastRes(R.string.msg_ftp_error, ftpError)
                     }
                 }
             }
@@ -4377,7 +4387,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             else -> WebDavError.UNKNOWN
                         }
                         _state.update { it.copy(webDavState = it.webDavState.copy(connectionStatus = ConnectionStatus.Error, error = err)) }
-                        _snackbarMessage.emit("WebDAV Error: $err")
+                        showToastRes(R.string.msg_webdav_error, err)
                     }
                 }
             }
@@ -4460,7 +4470,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                             }
                         }
                         _state.update { it.copy(sftpState = it.sftpState.copy(connectionStatus = ConnectionStatus.Error, error = sftpError)) }
-                        _snackbarMessage.emit("SFTP Error: $sftpError")
+                        showToastRes(R.string.msg_sftp_error, sftpError)
                     }
                 }
             }

@@ -25,7 +25,7 @@ android {
 
     buildTypes {
         debug {
-            applicationIdSuffix ".zhpreview"
+            applicationIdSuffix ".zhpreview2"
             buildConfigField "String", "TEST_WEBDAV_URL", "\"${localProperties.getProperty('testWebdavUrl', '')}\""
             buildConfigField "String", "TEST_WEBDAV_USER", "\"${localProperties.getProperty('testWebdavUser', '')}\""
             buildConfigField "String", "TEST_WEBDAV_PASSWORD", "\"${localProperties.getProperty('testWebdavPassword', '')}\""
@@ -46,7 +46,7 @@ android {
 
     buildTypes {
         release {
-            applicationIdSuffix ".zhpreview"
+            applicationIdSuffix ".zhpreview2"
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
