@@ -24,6 +24,7 @@ import kotlinx.collections.immutable.toImmutableList
 import kotlinx.collections.immutable.toImmutableSet
 import kotlinx.collections.immutable.toPersistentMap
 import kotlinx.collections.immutable.ImmutableMap
+import com.filo.filemanager.data.appLanguageResourceContext
 import com.filo.filemanager.data.smb.SmbConnection
 import com.filo.filemanager.data.share.IncomingSharePrompt
 import com.filo.filemanager.data.share.SharedIncomingFile
@@ -980,28 +981,31 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     fun backupInstalledApp(app: InstalledAppItem, destDirPath: String) {
         viewModelScope.launch(Dispatchers.IO) {
+            val strings = getApplication<Application>().appLanguageResourceContext()
             val res = repository.backupInstalledApp(app, destDirPath)
             res.onSuccess { outFile ->
-                showToast("Backed up ${outFile.name}")
+                showToast(strings.getString(R.string.installed_apps_backup_success, outFile.name))
             }.onFailure { err ->
-                showToast("Backup failed: ${err.localizedMessage ?: "Permission denied"}")
+                showToast(strings.getString(R.string.installed_apps_backup_failed, err.localizedMessage ?: strings.getString(R.string.installed_apps_permission_denied)))
             }
         }
     }
 
     fun backupInstalledAppToSaf(app: InstalledAppItem, treeUri: android.net.Uri) {
         viewModelScope.launch(Dispatchers.IO) {
+            val strings = getApplication<Application>().appLanguageResourceContext()
             val res = repository.backupInstalledAppToSaf(app, treeUri)
             res.onSuccess { fileName ->
-                showToast("Backed up $fileName")
+                showToast(strings.getString(R.string.installed_apps_backup_success, fileName))
             }.onFailure { err ->
-                showToast("Backup failed: ${err.localizedMessage ?: "Access denied"}")
+                showToast(strings.getString(R.string.installed_apps_backup_failed, err.localizedMessage ?: strings.getString(R.string.installed_apps_access_denied)))
             }
         }
     }
 
     fun shareInstalledApp(app: InstalledAppItem, onReady: (java.io.File, String) -> Unit) {
         viewModelScope.launch(Dispatchers.IO) {
+            val strings = getApplication<Application>().appLanguageResourceContext()
             val res = repository.prepareShareApkFile(app)
             res.onSuccess { file ->
                 val mime = if (file.extension.equals("apk", ignoreCase = true)) {
@@ -1013,20 +1017,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     onReady(file, mime)
                 }
             }.onFailure { err ->
-                showToast("Unable to prepare APK: ${err.localizedMessage ?: "Error"}")
+                showToast(strings.getString(R.string.installed_apps_prepare_failed, err.localizedMessage ?: strings.getString(R.string.error_content_desc)))
             }
         }
     }
 
     fun silentUninstallApp(packageName: String, appName: String) {
         viewModelScope.launch(Dispatchers.IO) {
-            showToast("Uninstalling $appName...")
+            val strings = getApplication<Application>().appLanguageResourceContext()
+            showToast(strings.getString(R.string.installed_apps_uninstalling, appName))
             val (success, output) = repository.uninstallApkSilent(packageName)
             if (success) {
-                showToast("Uninstalled $appName")
+                showToast(strings.getString(R.string.installed_apps_uninstalled, appName))
                 loadInstalledApps(forceRefresh = true)
             } else {
-                showToast("Uninstall failed${if (output.isNotBlank()) ": ${output.trim()}" else ""}")
+                showToast(if (output.isNotBlank()) strings.getString(R.string.installed_apps_uninstall_failed_details, output.trim()) else strings.getString(R.string.installed_apps_uninstall_failed))
             }
         }
     }
@@ -2918,6 +2923,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         } catch (e: Exception) {
             e.printStackTrace()
         }
+        runCatching { com.filo.filemanager.widget.refreshFiloWidgets(getApplication<Application>()) }
     }
 
     fun setDynamicSystemTheme(useDynamic: Boolean) {

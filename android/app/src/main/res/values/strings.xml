@@ -2,7 +2,7 @@
 <resources>
     <!-- App Details -->
     <string name="app_name">FILO</string>
-    <string name="launcher_name">FILO</string>
+    <string name="launcher_name">FILO Preview</string>
 
     <!-- BottomNavBar.kt -->
     <string name="cancel">Cancel</string>

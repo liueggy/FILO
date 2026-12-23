@@ -408,7 +408,7 @@ private fun OrionStorageOverview(
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(colors.card)
-                                            .clickable { onCategoryClick(cat.name) }
+                                            .clickable { onCategoryClick(cat.categoryKey) }
                                             .padding(horizontal = 10.dp, vertical = 7.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -487,13 +487,13 @@ private fun OrionStorageOverview(
                             OrionStorageCategoryCard(
                                 item = pair[0],
                                 totalUsed = totalUsed,
-                                onClick = { onCategoryClick(pair[0].name) },
+                                onClick = { onCategoryClick(pair[0].categoryKey) },
                                 modifier = Modifier.weight(1f)
                             )
                             OrionStorageCategoryCard(
                                 item = pair[1],
                                 totalUsed = totalUsed,
-                                onClick = { onCategoryClick(pair[1].name) },
+                                onClick = { onCategoryClick(pair[1].categoryKey) },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -501,7 +501,7 @@ private fun OrionStorageOverview(
                         OrionStorageCategoryCard(
                             item = pair[0],
                             totalUsed = totalUsed,
-                            onClick = { onCategoryClick(pair[0].name) },
+                            onClick = { onCategoryClick(pair[0].categoryKey) },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }

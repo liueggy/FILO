@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FILO</string>
-    <string name="launcher_name">FILO</string>
+    <string name="launcher_name">FILO Preview</string>
     <string name="cancel">取消</string>
     <string name="back">返回</string>
     <string name="select_all">全选</string>
@@ -264,7 +264,9 @@
     <string name="cat_videos">视频</string>
     <string name="cat_audio">音频</string>
     <string name="cat_docs">文档</string>
-    <string name="cat_apps">应用</string>
+    <string name="cat_apps">APK 安装包</string>
+    <string name="cat_installed_apps">已安装应用</string>
+    <string name="cat_installed_apps_desc">管理、备份和分享已安装的应用</string>
     <string name="cat_downloads">下载</string>
     <string name="cat_archives">压缩包</string>
     <string name="cat_large">大文件</string>
