@@ -74,6 +74,11 @@ import com.filo.filemanager.SortDirection
 import com.filo.filemanager.SortField
 import com.filo.filemanager.SortPreference
 import com.filo.filemanager.SortScope
+import com.filo.filemanager.search.FileSearchEngine
+import com.filo.filemanager.search.SavedSearchPreset
+import com.filo.filemanager.search.SearchContentMatch
+import com.filo.filemanager.search.SearchHistoryStore
+import com.filo.filemanager.search.SearchResultStats
 import com.filo.filemanager.ui.getFolderAccent
 import com.filo.filemanager.ui.theme.LocalAppFont
 import java.io.File
@@ -296,33 +301,135 @@ fun ExpressiveBrowseScreen(
             )
         }
 
-        // 1b. Smart Search Filter Chips (shown when searching or filter active)
+        // 1b. Smart Search Filter Chips, History/Presets & Status Banner
+        val smartSearchContext = LocalContext.current
         var smartFilter by remember { mutableStateOf(SmartSearchFilter()) }
         var contentSearchHits by remember { mutableStateOf<Set<String>>(emptySet()) }
+        var contentMatches by remember { mutableStateOf<Map<String, SearchContentMatch>>(emptyMap()) }
         var contentSearchBusy by remember { mutableStateOf(false) }
+        var searchStats by remember { mutableStateOf(SearchResultStats()) }
+        var searchStatsDismissed by remember { mutableStateOf(false) }
+        var searchHistory by remember { mutableStateOf(SearchHistoryStore.getHistory(smartSearchContext)) }
+        var savedPresets by remember { mutableStateOf(SearchHistoryStore.getPresets(smartSearchContext)) }
 
-        LaunchedEffect(state.query, state.location, smartFilter.searchInsideText) {
-            if (smartFilter.searchInsideText && state.query.trim().length >= 2 && state.location.startsWith("/")) {
-                contentSearchBusy = true
-                contentSearchHits = SmartSearchHelper.searchInsideTextFiles(state.location, state.query)
-                contentSearchBusy = false
+        LaunchedEffect(state.query, state.location, smartFilter.searchInsideText, smartFilter.includePdf) {
+            searchStatsDismissed = false
+            val trimmed = state.query.trim()
+            if (trimmed.length >= 2) {
+                kotlinx.coroutines.delay(300L)
+                SearchHistoryStore.addQuery(smartSearchContext, trimmed)
+                searchHistory = SearchHistoryStore.getHistory(smartSearchContext)
+                if (smartFilter.searchInsideText) {
+                    contentSearchBusy = true
+                    val result = FileSearchEngine.searchContent(
+                        folderPath = state.location,
+                        query = trimmed,
+                        includePdf = smartFilter.includePdf,
+                        context = smartSearchContext
+                    )
+                    contentSearchHits = result.matchedPaths
+                    contentMatches = result.contentMatches
+                    searchStats = result.stats
+                    contentSearchBusy = false
+                } else {
+                    contentSearchHits = emptySet()
+                    contentMatches = emptyMap()
+                    searchStats = SearchResultStats()
+                    contentSearchBusy = false
+                }
             } else {
                 contentSearchHits = emptySet()
+                contentMatches = emptyMap()
+                searchStats = SearchResultStats()
                 contentSearchBusy = false
             }
         }
 
-        val smartSearchContext = LocalContext.current
+        val showSmartSearch = state.query.isNotEmpty() || smartFilter.isActive
         SmartSearchFilterRow(
-            visible = state.query.isNotEmpty() || smartFilter.isActive,
+            visible = showSmartSearch,
             filter = smartFilter,
             contentSearchBusy = contentSearchBusy,
             onFilterChange = { smartFilter = it },
             onSavePreset = {
                 SmartSearchHelper.saveFilter(smartSearchContext, smartFilter)
-                onAction(AppAction.ShowToast("Search filter saved"))
+                val trimmedQuery = state.query.trim()
+                val presetName = buildString {
+                    if (trimmedQuery.isNotEmpty()) append(trimmedQuery)
+                    smartFilter.minSizeBytes?.let { bytes ->
+                        if (isNotEmpty()) append(" · ")
+                        append(">=${bytes / (1024L * 1024L)}MB")
+                    }
+                    smartFilter.maxAgeDays?.let { days ->
+                        if (isNotEmpty()) append(" · ")
+                        append("${days}d")
+                    }
+                    smartFilter.extensionGroup?.let { group ->
+                        if (isNotEmpty()) append(" · ")
+                        append(group)
+                    }
+                    if (smartFilter.searchInsideText) {
+                        if (isNotEmpty()) append(" · ")
+                        append(if (smartFilter.includePdf) "text+pdf" else "text")
+                    }
+                }.ifBlank { "Filter" }.take(28)
+                val presetId = "${presetName.lowercase()}_${trimmedQuery.lowercase()}_${smartFilter.hashCode()}"
+                SearchHistoryStore.savePreset(
+                    smartSearchContext,
+                    SavedSearchPreset(
+                        id = presetId,
+                        name = presetName,
+                        query = trimmedQuery,
+                        filter = smartFilter
+                    )
+                )
+                savedPresets = SearchHistoryStore.getPresets(smartSearchContext)
+                onAction(AppAction.ShowToast(smartSearchContext.getString(R.string.search_ext_filter_saved)))
             }
         )
+
+        val hasSearchStats = contentSearchBusy ||
+            searchStats.totalScanned > 0 ||
+            searchStats.matchCount > 0 ||
+            searchStats.invalidRegex ||
+            searchStats.truncated ||
+            searchStats.skippedRemote
+        if (showSmartSearch && !searchStatsDismissed && hasSearchStats) {
+            SearchStatusBanner(
+                busy = contentSearchBusy,
+                stats = searchStats,
+                onDismiss = { searchStatsDismissed = true }
+            )
+        }
+
+        if (showSmartSearch && (searchHistory.isNotEmpty() || savedPresets.isNotEmpty())) {
+            SearchHistoryAndPresetsPanel(
+                history = searchHistory,
+                presets = savedPresets,
+                onSelectQuery = { selected ->
+                    onAction(AppAction.SetQuery(selected))
+                },
+                onRemoveQuery = { removed ->
+                    SearchHistoryStore.removeQuery(smartSearchContext, removed)
+                    searchHistory = SearchHistoryStore.getHistory(smartSearchContext)
+                },
+                onClearHistory = {
+                    SearchHistoryStore.clearHistory(smartSearchContext)
+                    searchHistory = emptyList()
+                },
+                onSelectPreset = { preset ->
+                    smartFilter = preset.filter
+                    if (preset.query.isNotEmpty()) {
+                        onAction(AppAction.SetQuery(preset.query))
+                    }
+                },
+                onDeletePreset = { id ->
+                    SearchHistoryStore.deletePreset(smartSearchContext, id)
+                    savedPresets = SearchHistoryStore.getPresets(smartSearchContext)
+                    onAction(AppAction.ShowToast(smartSearchContext.getString(R.string.search_ext_preset_deleted)))
+                }
+            )
+        }
 
         // 2. Storage Switcher + Controls Bar
         if (currentPageObj !is BrowseStoragePage.ConnectPrompt) {

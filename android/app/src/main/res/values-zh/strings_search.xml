@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_ext_docs">文档</string>
+    <string name="search_ext_images">图片</string>
+    <string name="search_ext_videos">视频</string>
+    <string name="search_ext_apks">安装包</string>
+    <string name="search_ext_archives">压缩包</string>
+    <string name="search_ext_audio">音频</string>
+    <string name="search_ext_in_text">全文搜索</string>
+    <string name="search_ext_scanning_text">正在扫描文本…</string>
+    <string name="search_ext_include_pdf">包含 PDF</string>
+    <string name="search_ext_save_preset">保存预设</string>
+    <string name="search_ext_filter_saved">搜索预设已保存</string>
+    <string name="search_ext_preset_deleted">预设已删除</string>
+    <string name="search_ext_recent">最近搜索</string>
+    <string name="search_ext_saved_presets">已保存预设</string>
+    <string name="search_ext_clear_all">清空全部</string>
+    <string name="search_ext_regex_hint">以 regex: 开头可启用正则表达式</string>
+    <string name="search_ext_invalid_regex">正则表达式无效</string>
+    <string name="search_ext_truncated_fmt">已扫描 %1$d 个文件并截断</string>
+    <string name="search_ext_stats_fmt">%1$d 个匹配 · %2$d ms</string>
+    <string name="search_ext_remote_unsupported">全文搜索仅支持本地文件夹</string>
+    <string name="search_ext_line_fmt">L%1$d: %2$s</string>
+</resources>
