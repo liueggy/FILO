@@ -750,7 +750,7 @@ private fun AestheticFloatingActionDock(
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             putExtra("mimeType", "image/*")
                         }
-                        context.startActivity(Intent.createChooser(intent, stringResource(R.string.img_set_as)))
+                        context.startActivity(Intent.createChooser(intent, context.getString(R.string.img_set_as)))
                     } catch (_: Exception) {}
                 }
             )

@@ -622,6 +622,7 @@ fun ExpressiveCategoryDetailScreen(
                                                 .rotate(chevronRot)
                                         )
                                     }
+                                    val selectAllInGroupDesc = stringResource(R.string.cat_select_all_in_fmt, dateLabel)
                                     TriStateCheckbox(
                                         state = groupToggleState,
                                         onClick = toggleGroupAction,
@@ -631,7 +632,7 @@ fun ExpressiveCategoryDetailScreen(
                                             uncheckedColor = colors.muted.copy(alpha = 0.65f)
                                         ),
                                         modifier = Modifier.semantics {
-                                            contentDescription = stringResource(R.string.cat_select_all_in_fmt, dateLabel)
+                                            contentDescription = selectAllInGroupDesc
                                         }
                                     )
                                 }

@@ -243,8 +243,8 @@ fun AppLockOverlay(
         val hostActivity = activity ?: return
         launchBiometricPrompt(
             activity = hostActivity,
-            title = stringResource(R.string.auth_unlock_filo),
-            subtitle = stringResource(R.string.auth_verify_continue),
+            title = context.getString(R.string.auth_unlock_filo),
+            subtitle = context.getString(R.string.auth_verify_continue),
             onSuccess = { onUnlock(null) },
             onFallbackToPassword = { msg ->
                 if (!msg.isNullOrBlank()) {

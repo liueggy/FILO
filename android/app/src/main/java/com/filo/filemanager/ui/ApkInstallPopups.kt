@@ -38,7 +38,7 @@ data class ApkVersionInfo(
 enum class LockReason(val message: String) {
     NOT_INSTALLED("App not installed"),
     NOT_A_DOWNGRADE("Version mismatch — cannot downgrade"),
-    REQUIRES_SHIZUKU(stringResource(R.string.apk_shizuku_not_connected)),
+    REQUIRES_SHIZUKU("Shizuku not connected — tap to set up"),
     NONE("")
 }
 

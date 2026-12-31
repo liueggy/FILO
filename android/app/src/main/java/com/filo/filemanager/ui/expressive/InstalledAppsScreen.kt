@@ -80,7 +80,7 @@ import java.util.Locale
 
 private enum class AppFilterTab(val label: String) {
     USER("User"),
-    SYSTEM(stringResource(R.string.apps_system_badge)),
+    SYSTEM("System"),
     ALL("All")
 }
 
@@ -497,7 +497,7 @@ fun InstalledAppsScreen(
             },
             onCopyPackage = {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.apps_package_name), selectedApp.packageName))
+                cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.apps_package_name), selectedApp.packageName))
                 onAction(AppAction.ShowToast("Copied ${selectedApp.packageName}"))
             }
         )

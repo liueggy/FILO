@@ -9,12 +9,31 @@ on:
       release_tag:
         description: 'Release tag to verify against versionName (e.g. v3.6.1)'
         required: false
+      run_tests:
+        description: 'Run unit tests (testDebugUnitTest)'
+        type: boolean
+        default: true
+      build_type:
+        description: 'APK build type (release or debug — debug is much faster without R8)'
+        type: choice
+        options:
+          - release
+          - debug
+        default: release
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   verify-and-build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       contents: write
+    env:
+      GRADLE_OPTS: -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvmargs="-Xmx2g"
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,30 +43,50 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-          cache: 'gradle'
 
-      - name: Verify release tag matches build.gradle versionName
+      - name: Set up Gradle (with optimized caching)
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Prepare gradlew
+        run: chmod +x android/gradlew
+
+      - name: Build & Verify (single Gradle invocation)
         working-directory: android
         env:
           RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.release_tag }}
+          RUN_TESTS: ${{ github.event_name == 'push' && 'true' || (github.event.inputs.run_tests != false && 'true' || 'false') }}
+          BUILD_TYPE: ${{ github.event_name == 'push' && 'release' || (github.event.inputs.build_type || 'release') }}
         run: |
-          chmod +x gradlew
-          ./gradlew :app:verifyReleaseVersion --no-daemon
+          TASKS=":app:verifyReleaseVersion"
+          if [ "$RUN_TESTS" = "true" ]; then
+            TASKS="$TASKS :app:testDebugUnitTest"
+          fi
+          if [ "$BUILD_TYPE" = "debug" ]; then
+            TASKS="$TASKS :app:assembleDebug"
+          else
+            TASKS="$TASKS :app:assembleRelease"
+          fi
+          echo "Running Gradle tasks: $TASKS"
+          ./gradlew $TASKS --parallel --build-cache --no-daemon --stacktrace
 
-      - name: Run unit tests
-        working-directory: android
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
-
-      - name: Build release APK
-        working-directory: android
-        run: ./gradlew :app:assembleRelease --no-daemon
-
-      - name: Verify APK metadata matches tag
+      - name: Verify APK metadata & compute SHA-256
         env:
           RELEASE_TAG: ${{ github.event_name == 'push' && github.ref_name || github.event.inputs.release_tag }}
+          BUILD_TYPE: ${{ github.event_name == 'push' && 'release' || (github.event.inputs.build_type || 'release') }}
         run: |
-          ACTUAL=$(jq -r '.elements[0].versionName' android/app/build/outputs/apk/release/output-metadata.json)
-          CODE=$(jq -r '.elements[0].versionCode' android/app/build/outputs/apk/release/output-metadata.json)
+          if [ "$BUILD_TYPE" = "debug" ]; then
+            APK_DIR="android/app/build/outputs/apk/debug"
+            APK_FILE="$APK_DIR/app-debug.apk"
+            SUM_FILE="app-debug.apk.sha256"
+          else
+            APK_DIR="android/app/build/outputs/apk/release"
+            APK_FILE="$APK_DIR/app-release.apk"
+            SUM_FILE="app-release.apk.sha256"
+          fi
+          ACTUAL=$(jq -r '.elements[0].versionName' "$APK_DIR/output-metadata.json")
+          CODE=$(jq -r '.elements[0].versionCode' "$APK_DIR/output-metadata.json")
           if [ -n "$RELEASE_TAG" ]; then
             EXPECTED="${RELEASE_TAG#v}"
             echo "Built APK: versionName=$ACTUAL versionCode=$CODE (expected=$EXPECTED)"
@@ -58,12 +97,19 @@ jobs:
           else
             echo "Built APK: versionName=$ACTUAL versionCode=$CODE (no release tag supplied)"
           fi
-          sha256sum android/app/build/outputs/apk/release/app-release.apk > app-release.apk.sha256
+          sha256sum "$APK_FILE" > "$SUM_FILE"
+          cat "$SUM_FILE"
+          ls -lh "$APK_FILE"
+          echo "APK_FILE=$APK_FILE" >> "$GITHUB_ENV"
+          echo "SUM_FILE=$SUM_FILE" >> "$GITHUB_ENV"
+          echo "ARTIFACT_NAME=filo-${BUILD_TYPE}-apk" >> "$GITHUB_ENV"
 
-      - name: Upload artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: filo-release-apk
+          name: ${{ env.ARTIFACT_NAME }}
+          retention-days: 14
+          if-no-files-found: error
           path: |
-            android/app/build/outputs/apk/release/app-release.apk
-            app-release.apk.sha256
+            ${{ env.APK_FILE }}
+            ${{ env.SUM_FILE }}

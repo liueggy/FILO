@@ -2594,6 +2594,9 @@ private fun SettingsNearbyShareContent(
     onAction: (AppAction) -> Unit,
     folderLauncher: androidx.activity.result.ActivityResultLauncher<android.net.Uri?>
 ) {
+    val context = LocalContext.current
+    val resetDefaultFolderMsg = stringResource(R.string.settings_reset_default_folder_toast)
+    val deviceNameEmptyMsg = stringResource(R.string.settings_device_name_empty)
     val colors = ExpressiveTheme.colors
     var showNameDialog by remember { mutableStateOf(false) }
     var tempDeviceName by remember(state.nearbyDeviceName) { mutableStateOf(state.nearbyDeviceName) }

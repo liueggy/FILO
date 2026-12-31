@@ -415,7 +415,7 @@ fun SpreadsheetViewerScreen(
                                         onClick = {
                                             haptics.tap()
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            cm.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.sheet_cell_value), selData!!.value))
+                                            cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.sheet_cell_value), selData!!.value))
                                             onAction(AppAction.ShowToast("Cell copied"))
                                         },
                                         modifier = Modifier.size(32.dp)
