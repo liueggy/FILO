@@ -9,7 +9,7 @@ android {
     compileSdk 36
 
     defaultConfig {
-        applicationId "com.filo.filemanager"
+        applicationId "com.filo.filemanager.zh"
         minSdk 26
         targetSdk 36
         versionCode 46
@@ -34,10 +34,11 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("../keystore.jks")
-            storePassword "password123"
-            keyAlias "upload"
-            keyPassword "password123"
+            def ksPath = System.getenv("KEYSTORE_PATH") ?: "../keystore.jks"
+            storeFile file(ksPath)
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "password123"
+            keyAlias System.getenv("KEY_ALIAS") ?: "upload"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "password123"
             v1SigningEnabled true
             v2SigningEnabled true
         }
@@ -48,7 +49,8 @@ android {
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            signingConfig file("../keystore.jks").exists() ? signingConfigs.release : signingConfigs.debug
+            def ksPath = System.getenv("KEYSTORE_PATH") ?: "../keystore.jks"
+            signingConfig file(ksPath).exists() ? signingConfigs.release : signingConfigs.debug
             ndk {
                 debugSymbolLevel 'SYMBOL_TABLE'
             }
