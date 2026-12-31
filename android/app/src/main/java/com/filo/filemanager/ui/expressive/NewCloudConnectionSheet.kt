@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -90,8 +93,8 @@ fun NewCloudConnectionSheet(
             )
 
             OrionSheetTitle(
-                title = "New cloud connection",
-                subtitle = "Choose a cloud drive or network protocol",
+                title = stringResource(R.string.cloud_new_connection),
+                subtitle = stringResource(R.string.cloud_new_connection_sub),
                 icon = Icons.Outlined.CloudQueue,
                 accent = ExpressiveColors.OrionBlue
             )

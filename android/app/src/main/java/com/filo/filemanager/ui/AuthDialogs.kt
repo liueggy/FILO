@@ -131,7 +131,7 @@ fun AuthDialog(
                     )
                     if (isDefaultPassword) {
                         Text(
-                            text = "Default password: 0000",
+                            text = stringResource(R.string.auth_default_password_short),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.5.sp,
                             color = colors.muted
@@ -172,7 +172,7 @@ fun AuthDialog(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Use Fingerprint",
+                            text = stringResource(R.string.auth_use_fingerprint),
                             fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Medium,
                             color = colors.text
@@ -243,8 +243,8 @@ fun AppLockOverlay(
         val hostActivity = activity ?: return
         launchBiometricPrompt(
             activity = hostActivity,
-            title = "Unlock FILO",
-            subtitle = "Verify your identity to continue",
+            title = stringResource(R.string.auth_unlock_filo),
+            subtitle = stringResource(R.string.auth_verify_continue),
             onSuccess = { onUnlock(null) },
             onFallbackToPassword = { msg ->
                 if (!msg.isNullOrBlank()) {
@@ -291,7 +291,7 @@ fun AppLockOverlay(
                 )
 
                 Text(
-                    text = "FILO is locked",
+                    text = stringResource(R.string.auth_filo_locked),
                     fontFamily = LocalAppFont.current,
                     fontSize = 22.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -312,7 +312,7 @@ fun AppLockOverlay(
 
                 if (isDefaultPassword) {
                     Text(
-                        text = "Default password is 0000",
+                        text = stringResource(R.string.auth_default_password_is),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.accent
@@ -370,7 +370,7 @@ fun AppLockOverlay(
                         .height(50.dp)
                 ) {
                     Text(
-                        text = "Unlock",
+                        text = stringResource(R.string.unlock),
                         fontFamily = LocalAppFont.current,
                         fontWeight = FontWeight.SemiBold,
                         fontSize = 15.sp
@@ -394,7 +394,7 @@ fun AppLockOverlay(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Use Fingerprint",
+                            text = stringResource(R.string.auth_use_fingerprint),
                             fontFamily = LocalAppFont.current,
                             fontWeight = FontWeight.Medium,
                             color = colors.text

@@ -394,7 +394,7 @@ fun ExpressiveSendScreen(
                                     Spacer(modifier = Modifier.width(6.dp))
                                     Icon(
                                         imageVector = Icons.Default.Close,
-                                        contentDescription = "Remove",
+                                        contentDescription = stringResource(R.string.remove),
                                         tint = colors.muted,
                                         modifier = Modifier
                                             .size(16.dp)
@@ -406,7 +406,7 @@ fun ExpressiveSendScreen(
 
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = "Tap any nearby device to start sending",
+                            text = stringResource(R.string.send_tap_nearby_hint),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.sp,
                             color = colors.accent
@@ -430,14 +430,14 @@ fun ExpressiveSendScreen(
                                 Spacer(modifier = Modifier.width(14.dp))
                                 Column {
                                     Text(
-                                        text = "Files to send",
+                                        text = stringResource(R.string.send_files_to_send),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 15.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         color = colors.text
                                     )
                                     Text(
-                                        text = "Pick files for nearby sharing",
+                                        text = stringResource(R.string.send_pick_files_hint),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 12.5.sp,
                                         color = colors.muted
@@ -457,7 +457,7 @@ fun ExpressiveSendScreen(
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 9.dp)
                             ) {
                                 Text(
-                                    text = "Choose",
+                                    text = stringResource(R.string.choose),
                                     fontFamily = LocalAppFont.current,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold
@@ -492,7 +492,7 @@ fun ExpressiveSendScreen(
                         Spacer(modifier = Modifier.width(14.dp))
                         Column {
                             Text(
-                                text = "Receive files",
+                                text = stringResource(R.string.send_receive_files),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 15.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -601,7 +601,7 @@ fun ExpressiveSendScreen(
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 7.dp)
                             ) {
                                 Text(
-                                    text = "Send",
+                                    text = stringResource(R.string.send),
                                     fontFamily = LocalAppFont.current,
                                     fontSize = 12.5.sp,
                                     fontWeight = FontWeight.SemiBold

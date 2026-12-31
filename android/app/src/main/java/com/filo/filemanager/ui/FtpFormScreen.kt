@@ -92,7 +92,7 @@ fun FtpFormDialog(
 
             OrionSheetTitle(
                 title = stringResource(R.string.add_ftp_connection_title),
-                subtitle = "Connect to an FTP / FTPS server",
+                subtitle = stringResource(R.string.ftp_form_sub),
                 icon = Icons.Outlined.FolderShared,
                 accent = ExpressiveColors.OrionTeal
             )

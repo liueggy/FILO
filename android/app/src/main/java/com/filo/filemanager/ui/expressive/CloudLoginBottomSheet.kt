@@ -91,8 +91,8 @@ fun CloudLoginBottomSheet(
             )
 
             OrionSheetTitle(
-                title = "Sign in to $providerName",
-                subtitle = "Enter your credentials to connect",
+                title = stringResource(R.string.cloud_sign_in_to_fmt, providerName),
+                subtitle = stringResource(R.string.cloud_enter_credentials),
                 icon = providerIcon,
                 accent = accent
             )
@@ -175,7 +175,7 @@ fun CloudLoginBottomSheet(
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "Create account",
+                                text = stringResource(R.string.cloud_create_account),
                                 fontSize = 13.sp,
                                 fontFamily = LocalAppFont.current,
                                 color = colors.accent
@@ -191,7 +191,7 @@ fun CloudLoginBottomSheet(
                             contentPadding = PaddingValues(horizontal = 4.dp, vertical = 2.dp)
                         ) {
                             Text(
-                                text = "Forgot password?",
+                                text = stringResource(R.string.cloud_forgot_password),
                                 fontSize = 13.sp,
                                 fontFamily = LocalAppFont.current,
                                 color = colors.muted

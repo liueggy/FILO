@@ -99,8 +99,8 @@ fun NextcloudConnectionsDialog(
                 )
 
                 OrionSheetTitle(
-                    title = "Nextcloud Connections",
-                    subtitle = "${nextcloudConnections.size} saved connections",
+                    title = stringResource(R.string.nextcloud_connections_title),
+                    subtitle = stringResource(R.string.cloud_saved_connections_fmt, nextcloudConnections.size),
                     icon = Icons.Outlined.CloudSync,
                     accent = ExpressiveColors.OrionSky
                 )
@@ -365,8 +365,8 @@ fun NextcloudFormDialog(
             )
 
             OrionSheetTitle(
-                title = "Add Nextcloud",
-                subtitle = "Connect to your Nextcloud instance",
+                title = stringResource(R.string.nextcloud_add_title),
+                subtitle = stringResource(R.string.nextcloud_add_sub),
                 icon = Icons.Outlined.CloudSync,
                 accent = ExpressiveColors.OrionSky
             )
@@ -393,7 +393,7 @@ fun NextcloudFormDialog(
                 OutlinedTextField(
                     value = domain,
                     onValueChange = { domain = it },
-                    label = { Text("Server domain", fontFamily = LocalAppFont.current) },
+                    label = { Text(stringResource(R.string.nextcloud_server_domain), fontFamily = LocalAppFont.current) },
                     placeholder = { Text("cloud.example.com", fontFamily = LocalAppFont.current, color = colors.muted.copy(alpha = 0.6f)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
@@ -415,7 +415,7 @@ fun NextcloudFormDialog(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password / App password", fontFamily = LocalAppFont.current) },
+                    label = { Text(stringResource(R.string.nextcloud_password_label), fontFamily = LocalAppFont.current) },
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
@@ -435,7 +435,7 @@ fun NextcloudFormDialog(
 
                 OrionInfoCard(
                     icon = Icons.Outlined.Info,
-                    title = "App password tip",
+                    title = stringResource(R.string.nextcloud_app_password_tip),
                     body = "For accounts with 2FA, generate an app password under Settings → Security → Devices & sessions.",
                     accent = ExpressiveColors.OrionSky
                 )
@@ -501,7 +501,7 @@ fun NextcloudFormDialog(
                     )
                 ) {
                     Text(
-                        text = "Connect",
+                        text = stringResource(R.string.connect),
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = LocalAppFont.current

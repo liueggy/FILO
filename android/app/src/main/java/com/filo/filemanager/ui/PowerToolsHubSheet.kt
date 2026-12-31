@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.os.Environment
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -139,7 +142,7 @@ fun PowerToolsHubSheet(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (page != PowerToolPage.MENU) {
                     IconButton(onClick = { page = PowerToolPage.MENU }) {
-                        Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = colors.text)
+                        Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
                     }
                 }
                 Text(
@@ -206,15 +209,15 @@ fun PowerToolsHubSheet(
                         )
                         if (serverRunning) {
                             Text(url, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = colors.text)
-                            Text("PIN: $serverPin", fontFamily = FontFamily.Monospace, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.accent)
+                            Text(stringResource(R.string.power_pin_fmt, serverPin), fontFamily = FontFamily.Monospace, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.accent)
                             OutlinedButton(onClick = {
                                 clipboard.setText(AnnotatedString(url))
                                 Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
                             }) {
-                                Text("Copy address")
+                                Text(stringResource(R.string.power_copy_address))
                             }
                         } else {
-                            Text("Open the shown address in any browser on the same Wi-Fi network.", fontSize = 12.5.sp, color = colors.muted)
+                            Text(stringResource(R.string.power_wifi_hint), fontSize = 12.5.sp, color = colors.muted)
                         }
                     }
                     Button(
@@ -258,7 +261,7 @@ fun PowerToolsHubSheet(
                             }
                             Text("${rule.sourcePath} → ${rule.destPath}", fontSize = 11.sp, color = colors.muted)
                             if (rule.lastSummary.isNotBlank()) {
-                                Text("Last: ${rule.lastSummary}", fontSize = 11.sp, color = ExpressiveColors.OrionGreen)
+                                Text(stringResource(R.string.power_last_sync_fmt, rule.lastSummary), fontSize = 11.sp, color = ExpressiveColors.OrionGreen)
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(enabled = !syncBusy, onClick = {
@@ -268,7 +271,7 @@ fun PowerToolsHubSheet(
                                         syncBusy = false
                                         Toast.makeText(context, "Preview: ${report.summary()}", Toast.LENGTH_LONG).show()
                                     }
-                                }) { Text("Preview", fontSize = 12.sp) }
+                                }) { Text(stringResource(R.string.preview), fontSize = 12.sp) }
                                 Button(enabled = !syncBusy, onClick = {
                                     syncBusy = true
                                     scope.launch {
@@ -281,21 +284,21 @@ fun PowerToolsHubSheet(
                                         syncBusy = false
                                         Toast.makeText(context, "Synced: ${report.summary()}", Toast.LENGTH_LONG).show()
                                     }
-                                }) { Text("Sync Now", fontSize = 12.sp) }
+                                }) { Text(stringResource(R.string.power_sync_now), fontSize = 12.sp) }
                                 TextButton(onClick = {
                                     val updated = syncRules.filterNot { it.id == rule.id }
                                     syncRules = updated
                                     FolderSyncEngine.saveRules(context, updated)
-                                }) { Text("Remove", color = ExpressiveColors.OrionRose, fontSize = 12.sp) }
+                                }) { Text(stringResource(R.string.remove), color = ExpressiveColors.OrionRose, fontSize = 12.sp) }
                             }
                         }
                     }
 
                     HorizontalDivider()
-                    Text("Add Sync Rule", fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = colors.text)
-                    OutlinedTextField(value = newRuleName, onValueChange = { newRuleName = it }, label = { Text("Name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = newRuleSrc, onValueChange = { newRuleSrc = it }, label = { Text("Source folder") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    OutlinedTextField(value = newRuleDst, onValueChange = { newRuleDst = it }, label = { Text("Destination folder") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.power_add_sync_rule), fontWeight = FontWeight.SemiBold, fontSize = 13.5.sp, color = colors.text)
+                    OutlinedTextField(value = newRuleName, onValueChange = { newRuleName = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = newRuleSrc, onValueChange = { newRuleSrc = it }, label = { Text(stringResource(R.string.power_source_folder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = newRuleDst, onValueChange = { newRuleDst = it }, label = { Text(stringResource(R.string.power_dest_folder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         SyncMode.entries.forEach { m ->
                             FilterChip(selected = newRuleMode == m, onClick = { newRuleMode = m }, label = { Text(if (m == SyncMode.ONE_WAY) "One-way" else "Mirror") })
@@ -322,15 +325,15 @@ fun PowerToolsHubSheet(
                                 Toast.makeText(context, "Sync rule saved", Toast.LENGTH_SHORT).show()
                             }
                         }
-                    ) { Text("Save Rule") }
+                    ) { Text(stringResource(R.string.power_save_rule)) }
                 }
 
                 PowerToolPage.ENCRYPTED_ZIP -> {
-                    OutlinedTextField(value = zipName, onValueChange = { zipName = it }, label = { Text("Archive name") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+                    OutlinedTextField(value = zipName, onValueChange = { zipName = it }, label = { Text(stringResource(R.string.power_archive_name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(
                         value = zipPassword,
                         onValueChange = { zipPassword = it },
-                        label = { Text("AES-256 Password (optional)") },
+                        label = { Text(stringResource(R.string.power_aes_password_opt)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth()
@@ -341,7 +344,7 @@ fun PowerToolsHubSheet(
                         onClick = { zipFilesPicker.launch(arrayOf("*/*")) }
                     ) {
                         if (zipBusy) ExpressiveCircularLoader(size = 16.dp, color = Color.White)
-                        else Text("Select files & create ZIP in Downloads")
+                        else Text(stringResource(R.string.power_select_create_zip))
                     }
                 }
             }

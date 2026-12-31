@@ -78,57 +78,57 @@ import kotlin.math.abs
 import kotlin.math.round
 
 private enum class SettingsPage(
-    val title: String,
-    val subtitle: String,
+    val titleRes: Int,
+    val subtitleRes: Int,
     val icon: ImageVector,
     val accent: Color,
     val polygon: RoundedPolygon
 ) {
     APPEARANCE(
-        title = "Look & feel",
-        subtitle = "Theme, colors, typography & layout",
+        titleRes = R.string.settings_page_look_feel,
+        subtitleRes = R.string.settings_page_look_feel_sub,
         icon = Icons.Outlined.Palette,
         accent = ExpressiveTokens.OrionPurple,
         polygon = OrionShapes.Sunny
     ),
     SECURITY(
-        title = "Security & Privacy",
-        subtitle = "Folder lock password & biometrics",
+        titleRes = R.string.settings_page_security,
+        subtitleRes = R.string.settings_page_security_sub,
         icon = Icons.Outlined.Security,
         accent = ExpressiveTokens.OrionIndigo,
         polygon = OrionShapes.Cookie9Sided
     ),
     ORGANISER(
-        title = "File Organiser",
-        subtitle = "Smart Downloads sorting folders",
+        titleRes = R.string.settings_page_organiser,
+        subtitleRes = R.string.settings_page_organiser_sub,
         icon = Icons.Outlined.FolderSpecial,
         accent = ExpressiveTokens.OrionGreen,
         polygon = OrionShapes.Clover4Leaf
     ),
     NEARBY(
-        title = "Send & Receive",
-        subtitle = "LocalSend name, folder & confirm",
+        titleRes = R.string.settings_page_nearby,
+        subtitleRes = R.string.settings_page_nearby_sub,
         icon = Icons.Outlined.Share,
         accent = ExpressiveTokens.OrionTeal,
         polygon = OrionShapes.Cookie6Sided
     ),
     VIEWERS_MUSIC(
-        title = "Viewers & Media",
-        subtitle = "In-app PDF/media & player timer",
+        titleRes = R.string.settings_page_viewers,
+        subtitleRes = R.string.settings_page_viewers_sub,
         icon = Icons.Outlined.Visibility,
         accent = ExpressiveTokens.OrionAmber,
         polygon = OrionShapes.Flower
     ),
     LANGUAGE_HAPTICS(
-        title = "Language & Haptics",
-        subtitle = "App language & tactile feedback",
+        titleRes = R.string.settings_page_language,
+        subtitleRes = R.string.settings_page_language_sub,
         icon = Icons.Outlined.Translate,
         accent = ExpressiveTokens.OrionRose,
         polygon = OrionShapes.Pentagon
     ),
     ABOUT(
-        title = "About FILO",
-        subtitle = "Developer Rajesh & app essentials",
+        titleRes = R.string.settings_page_about,
+        subtitleRes = R.string.settings_page_about_sub,
         icon = Icons.Outlined.Info,
         accent = ExpressiveTokens.OrionTeal,
         polygon = OrionShapes.Cookie12Sided
@@ -270,6 +270,7 @@ private fun SettingsHubContent(
     onOpenPage: (SettingsPage) -> Unit
 ) {
     val colors = ExpressiveTheme.colors
+    val disabledMonoMsg = stringResource(R.string.settings_disabled_mono_toast)
     val isDarkActive = when (state.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
@@ -302,7 +303,7 @@ private fun SettingsHubContent(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = colors.text,
                     modifier = Modifier.size(20.dp)
                 )
@@ -318,7 +319,7 @@ private fun SettingsHubContent(
                     letterSpacing = (-0.4).sp
                 )
                 Text(
-                    text = "FILO · %.1f GB free".format(state.storageFreeGb),
+                    text = stringResource(R.string.settings_filo_free_fmt, state.storageFreeGb),
                     fontFamily = LocalAppFont.current,
                     fontSize = 13.sp,
                     color = colors.muted,
@@ -341,7 +342,7 @@ private fun SettingsHubContent(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Palette,
-                        contentDescription = "Theme",
+                        contentDescription = stringResource(R.string.settings_theme),
                         tint = colors.accent,
                         modifier = Modifier.size(19.dp)
                     )
@@ -362,14 +363,14 @@ private fun SettingsHubContent(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Quick toggles",
+                text = stringResource(R.string.settings_quick_toggles),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.text
             )
             Text(
-                text = "Tap to switch",
+                text = stringResource(R.string.settings_tap_to_switch),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 color = colors.muted
@@ -384,11 +385,11 @@ private fun SettingsHubContent(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             val themeLabel = when {
-                state.isMonochrome -> if (isDarkActive) "Mono Dark" else "Mono Light"
-                state.themeMode == ThemeMode.SYSTEM -> if (isDarkActive) "System (Dark)" else "System (Light)"
-                state.themeMode == ThemeMode.LIGHT -> if (state.lightSurfaceStyle == LightSurfaceStyle.CRISP) "Light (Crisp)" else "Light (Warm)"
-                state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> "Dark (AMOLED)"
-                else -> "Dark (Dusk)"
+                state.isMonochrome -> if (isDarkActive) stringResource(R.string.settings_theme_mono_dark) else stringResource(R.string.settings_theme_mono_light)
+                state.themeMode == ThemeMode.SYSTEM -> if (isDarkActive) stringResource(R.string.settings_theme_system_dark) else stringResource(R.string.settings_theme_system_light)
+                state.themeMode == ThemeMode.LIGHT -> if (state.lightSurfaceStyle == LightSurfaceStyle.CRISP) stringResource(R.string.settings_theme_light_crisp) else stringResource(R.string.settings_theme_light_warm)
+                state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> stringResource(R.string.settings_theme_dark_amoled)
+                else -> stringResource(R.string.settings_theme_dark_dusk)
             }
 
             Row(
@@ -397,7 +398,7 @@ private fun SettingsHubContent(
             ) {
                 QuickToggleTile(
                     icon = if (isDarkActive) Icons.Outlined.DarkMode else Icons.Outlined.LightMode,
-                    title = "Theme",
+                    title = stringResource(R.string.settings_theme),
                     value = themeLabel,
                     checked = isDarkActive,
                     onClick = {
@@ -412,11 +413,11 @@ private fun SettingsHubContent(
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.Contrast,
-                    title = if (isDarkActive) "AMOLED" else "Light Surface",
+                    title = if (isDarkActive) "AMOLED" else stringResource(R.string.settings_light_surface),
                     value = when {
-                        state.isMonochrome -> "Locked (Mono)"
-                        isDarkActive -> if (state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED) "Pure black" else "Dusk"
-                        else -> if (state.lightSurfaceStyle == LightSurfaceStyle.CRISP) "Crisp white" else "Warm paper"
+                        state.isMonochrome -> stringResource(R.string.settings_locked_mono)
+                        isDarkActive -> if (state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED) stringResource(R.string.settings_pure_black) else stringResource(R.string.settings_dusk)
+                        else -> if (state.lightSurfaceStyle == LightSurfaceStyle.CRISP) stringResource(R.string.settings_crisp_white) else stringResource(R.string.settings_warm_paper)
                     },
                     checked = if (isDarkActive) {
                         state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED && !state.isMonochrome
@@ -425,7 +426,7 @@ private fun SettingsHubContent(
                     },
                     enabled = !state.isMonochrome,
                     onDisabledClick = {
-                        onAction(AppAction.ShowToast("Disabled while Absolute Black & White is active"))
+                        onAction(AppAction.ShowToast(disabledMonoMsg))
                     },
                     onClick = {
                         if (isDarkActive) {
@@ -447,15 +448,15 @@ private fun SettingsHubContent(
                 QuickToggleTile(
                     icon = Icons.Outlined.Wallpaper,
                     title = "Material You",
-                    value = if (state.useDynamicSystemTheme) "On" else "Off",
+                    value = if (state.useDynamicSystemTheme) stringResource(R.string.settings_on) else stringResource(R.string.settings_off),
                     checked = state.useDynamicSystemTheme,
                     onClick = { onAction(AppAction.SetDynamicSystemTheme(!state.useDynamicSystemTheme)) },
                     modifier = Modifier.weight(1f)
                 )
                 QuickToggleTile(
                     icon = Icons.Outlined.Visibility,
-                    title = "Hidden files",
-                    value = if (state.showHiddenFiles) "Shown" else "Hidden",
+                    title = stringResource(R.string.settings_hidden_files),
+                    value = if (state.showHiddenFiles) stringResource(R.string.settings_shown) else stringResource(R.string.settings_hidden),
                     checked = state.showHiddenFiles,
                     onClick = { onAction(AppAction.SetShowHiddenFiles(!state.showHiddenFiles)) },
                     modifier = Modifier.weight(1f)
@@ -468,16 +469,16 @@ private fun SettingsHubContent(
             ) {
                 QuickToggleTile(
                     icon = Icons.Outlined.Vibration,
-                    title = "Haptics",
-                    value = if (state.haptics.masterEnabled) "On" else "Off",
+                    title = stringResource(R.string.settings_haptics),
+                    value = if (state.haptics.masterEnabled) stringResource(R.string.settings_on) else stringResource(R.string.settings_off),
                     checked = state.haptics.masterEnabled,
                     onClick = { onAction(AppAction.ToggleHapticsMaster(!state.haptics.masterEnabled)) },
                     modifier = Modifier.weight(1f)
                 )
                 QuickToggleTile(
                     icon = if (state.isListMode) Icons.AutoMirrored.Outlined.ViewList else Icons.Outlined.GridView,
-                    title = "Layout",
-                    value = if (state.isListMode) "List" else "Grid (${state.gridColumns}col)",
+                    title = stringResource(R.string.settings_layout),
+                    value = if (state.isListMode) stringResource(R.string.settings_list) else stringResource(R.string.settings_grid_cols_fmt, state.gridColumns),
                     checked = !state.isListMode,
                     onClick = { onAction(AppAction.ToggleViewMode) },
                     modifier = Modifier.weight(1f)
@@ -494,14 +495,14 @@ private fun SettingsHubContent(
                 .padding(horizontal = 20.dp, vertical = 6.dp)
         ) {
             Text(
-                text = "Everything else",
+                text = stringResource(R.string.settings_everything_else),
                 fontFamily = LocalAppFont.current,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 color = colors.text
             )
             Text(
-                text = "Storage tools, personalisation & preferences",
+                text = stringResource(R.string.settings_everything_else_sub),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
                 color = colors.muted
@@ -695,7 +696,7 @@ private fun StorageCleanerHeroBentoCard(
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = "Storage & Cleaner",
+                text = stringResource(R.string.settings_storage_cleaner),
                 fontFamily = LocalAppFont.current,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -703,7 +704,7 @@ private fun StorageCleanerHeroBentoCard(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = "%.1f of %.0f GB free · Duplicates & large files".format(freeGb, totalGb),
+                text = stringResource(R.string.settings_storage_cleaner_sub_fmt, freeGb, totalGb),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
                 color = fg.copy(alpha = 0.82f),
@@ -758,7 +759,7 @@ private fun BentoSettingsCard(
             Spacer(modifier = Modifier.weight(1f))
 
             Text(
-                text = page.title,
+                text = stringResource(page.titleRes),
                 fontFamily = LocalAppFont.current,
                 fontSize = 16.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -768,7 +769,7 @@ private fun BentoSettingsCard(
             )
             Spacer(modifier = Modifier.height(2.dp))
             Text(
-                text = page.subtitle,
+                text = stringResource(page.subtitleRes),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 lineHeight = 15.sp,
@@ -826,7 +827,7 @@ private fun VaultHeroBentoCard(
 
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Vault",
+                    text = stringResource(R.string.settings_vault),
                     fontFamily = LocalAppFont.current,
                     fontSize = 17.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -836,7 +837,7 @@ private fun VaultHeroBentoCard(
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Private safe storage · Unlock with fingerprint or password",
+                    text = stringResource(R.string.settings_vault_sub),
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.sp,
                     color = fg.copy(alpha = 0.8f),
@@ -847,7 +848,7 @@ private fun VaultHeroBentoCard(
 
             Icon(
                 imageVector = Icons.Outlined.Lock,
-                contentDescription = "Unlock Vault",
+                contentDescription = stringResource(R.string.settings_unlock_vault),
                 tint = fg.copy(alpha = 0.85f),
                 modifier = Modifier.size(20.dp)
             )
@@ -905,7 +906,7 @@ private fun AboutHeroBentoCard(
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = "About FILO",
+                        text = stringResource(R.string.settings_page_about),
                         fontFamily = LocalAppFont.current,
                         fontSize = 17.5.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -916,7 +917,7 @@ private fun AboutHeroBentoCard(
                 }
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(
-                    text = "Developer: Rajesh · Profile, links & greetings",
+                    text = stringResource(R.string.settings_about_sub),
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.sp,
                     color = fg.copy(alpha = 0.8f),
@@ -927,7 +928,7 @@ private fun AboutHeroBentoCard(
 
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = "Open About",
+                contentDescription = stringResource(R.string.settings_open_about),
                 tint = fg.copy(alpha = 0.85f),
                 modifier = Modifier.size(20.dp)
             )
@@ -956,7 +957,7 @@ private fun SettingsSubPageScaffold(
             .navigationBarsPadding()
     ) {
         OrionTopBar(
-            title = page.title,
+            title = stringResource(page.titleRes),
             onBack = onBack,
             actions = {
                 OrionTrashIconButton(
@@ -1000,14 +1001,14 @@ private fun SettingsSubPageScaffold(
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = page.title,
+                            text = stringResource(page.titleRes),
                             fontFamily = LocalAppFont.current,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
                             color = heroFg
                         )
                         Text(
-                            text = page.subtitle,
+                            text = stringResource(page.subtitleRes),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.5.sp,
                             color = heroFg.copy(alpha = 0.85f)
@@ -1030,6 +1031,9 @@ private fun SettingsSubPageScaffold(
 @Composable
 private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit) {
     val colors = ExpressiveTheme.colors
+    val turnOffMonoFirstMsg = stringResource(R.string.settings_turn_off_mono_first)
+    val accentPresetsDisabledMsg = stringResource(R.string.settings_accent_presets_disabled)
+    val lookFeelResetMsg = stringResource(R.string.settings_look_feel_reset_toast)
     val isDarkThemeActive = when (state.themeMode) {
         ThemeMode.SYSTEM -> isSystemInDarkTheme()
         ThemeMode.DARK -> true
@@ -1079,7 +1083,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Live preview",
+                text = stringResource(R.string.settings_live_preview),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1102,8 +1106,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
         // Mock Folder & File Row reflecting Icon Shape, Density, Text Scale, Font, Decorations, Extensions
         listOf(
-            Triple("Design_Projects", "12 items · Folder", true),
-            Triple(if (state.showFileExtensions) "Launch_Notes.pdf" else "Launch_Notes", "2.4 MB · Today", false)
+            Triple("Design_Projects", stringResource(R.string.settings_preview_folder_sub), true),
+            Triple(if (state.showFileExtensions) "Launch_Notes.pdf" else "Launch_Notes", stringResource(R.string.settings_preview_file_sub), false)
         ).forEachIndexed { idx, (name, meta, isFolder) ->
             val rowShape = orionSegmentedShape(idx, 2, outerRadius = (18f * (state.cornerRoundness * 2f).coerceIn(0.3f, 1.5f)).dp)
             Row(
@@ -1167,11 +1171,11 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 1: Appearance Mode
     LookAndFeelSectionHeader(
-        title = "Theme Mode",
+        title = stringResource(R.string.settings_theme_mode),
         subtitle = when (state.themeMode) {
-            ThemeMode.SYSTEM -> "Following device setting · ${if (isDarkThemeActive) "Dark Mode" else "Light Mode"} active"
-            ThemeMode.DARK -> "Dark Mode is active"
-            ThemeMode.LIGHT -> "Light Mode is active"
+            ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_following_fmt, if (isDarkThemeActive) stringResource(R.string.settings_dark_mode) else stringResource(R.string.settings_light_mode))
+            ThemeMode.DARK -> stringResource(R.string.settings_dark_mode_active)
+            ThemeMode.LIGHT -> stringResource(R.string.settings_light_mode_active)
         }
     )
 
@@ -1212,16 +1216,16 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 2: Dark Mode Options (Strictly separated)
     val darkOptionsReason = when {
-        !isDarkThemeActive -> "Disabled because Light Mode is active. Switch Theme Mode to Dark (or System in dark mode) to customize Dark Mode surfaces."
-        state.isMonochrome -> "Disabled because Absolute Black & White locks Dark Mode to pure #000000 black."
+        !isDarkThemeActive -> stringResource(R.string.settings_dark_disabled_light)
+        state.isMonochrome -> stringResource(R.string.settings_dark_disabled_mono)
         else -> null
     }
     val darkSurfaceEnabled = isDarkThemeActive && !state.isMonochrome
 
     LookAndFeelSectionHeader(
-        title = "Dark Mode Options",
-        subtitle = if (isDarkThemeActive) "Active · Customize Dusk charcoal or AMOLED pure black" else "Inactive · Switch to Dark Mode to enable",
-        badgeText = if (isDarkThemeActive) "Active" else "Disabled",
+        title = stringResource(R.string.settings_dark_options),
+        subtitle = if (isDarkThemeActive) stringResource(R.string.settings_dark_options_active) else stringResource(R.string.settings_dark_options_inactive),
+        badgeText = if (isDarkThemeActive) stringResource(R.string.settings_badge_active) else stringResource(R.string.settings_badge_disabled),
         badgeActive = isDarkThemeActive
     )
 
@@ -1236,7 +1240,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
         if (darkOptionsReason != null) {
             DisabledReasonBanner(
                 reason = darkOptionsReason,
-                actionLabel = if (!isDarkThemeActive) "Switch to Dark" else null,
+                actionLabel = if (!isDarkThemeActive) stringResource(R.string.settings_switch_to_dark) else null,
                 onActionClick = if (!isDarkThemeActive) {
                     { onAction(AppAction.SetThemeMode(ThemeMode.DARK)) }
                 } else null
@@ -1251,7 +1255,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Dark surface style",
+                        text = stringResource(R.string.settings_dark_surface_style),
                         fontFamily = LocalAppFont.current,
                         fontSize = 14.5.sp,
                         fontWeight = FontWeight.Medium,
@@ -1259,10 +1263,10 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                     )
                     Text(
                         text = when {
-                            !isDarkThemeActive -> "Disabled in Light Mode — requires Dark Mode"
-                            state.isMonochrome -> "Locked to pure black by Monochrome mode"
-                            state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> "AMOLED pure #000000 black background active"
-                            else -> "Warm Dusk charcoal surfaces active"
+                            !isDarkThemeActive -> stringResource(R.string.settings_dark_surface_disabled_light)
+                            state.isMonochrome -> stringResource(R.string.settings_dark_surface_locked_mono)
+                            state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> stringResource(R.string.settings_dark_surface_amoled_active)
+                            else -> stringResource(R.string.settings_dark_surface_dusk_active)
                         },
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
@@ -1276,7 +1280,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ExpressiveChip(
-                    label = "Warm Dusk",
+                    label = stringResource(R.string.settings_dusk),
                     icon = Icons.Outlined.NightsStay,
                     selected = state.darkSurfaceStyle == DarkSurfaceStyle.STANDARD,
                     enabled = darkSurfaceEnabled,
@@ -1284,7 +1288,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                     modifier = Modifier.weight(1f)
                 )
                 ExpressiveChip(
-                    label = "AMOLED Black",
+                    label = stringResource(R.string.settings_theme_dark_amoled),
                     icon = Icons.Outlined.Contrast,
                     selected = state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED,
                     enabled = darkSurfaceEnabled,
@@ -1297,16 +1301,16 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 3: Light Mode Options (Strictly separated)
     val lightOptionsReason = when {
-        isDarkThemeActive -> "Disabled because Dark Mode is active. Switch Theme Mode to Light (or System in light mode) to customize Light Mode surfaces."
-        state.isMonochrome -> "Disabled because Absolute Black & White locks Light Mode to pure #FFFFFF white."
+        isDarkThemeActive -> stringResource(R.string.settings_light_disabled_dark)
+        state.isMonochrome -> stringResource(R.string.settings_light_disabled_mono)
         else -> null
     }
     val lightSurfaceEnabled = !isDarkThemeActive && !state.isMonochrome
 
     LookAndFeelSectionHeader(
-        title = "Light Mode Options",
-        subtitle = if (!isDarkThemeActive) "Active · Customize Warm Paper or Crisp White surfaces" else "Inactive · Switch to Light Mode to enable",
-        badgeText = if (!isDarkThemeActive) "Active" else "Disabled",
+        title = stringResource(R.string.settings_light_options),
+        subtitle = if (!isDarkThemeActive) stringResource(R.string.settings_light_options_active) else stringResource(R.string.settings_light_options_inactive),
+        badgeText = if (!isDarkThemeActive) stringResource(R.string.settings_badge_active) else stringResource(R.string.settings_badge_disabled),
         badgeActive = !isDarkThemeActive
     )
 
@@ -1321,7 +1325,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
         if (lightOptionsReason != null) {
             DisabledReasonBanner(
                 reason = lightOptionsReason,
-                actionLabel = if (isDarkThemeActive) "Switch to Light" else null,
+                actionLabel = if (isDarkThemeActive) stringResource(R.string.settings_switch_to_light) else null,
                 onActionClick = if (isDarkThemeActive) {
                     { onAction(AppAction.SetThemeMode(ThemeMode.LIGHT)) }
                 } else null
@@ -1330,7 +1334,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = "Light surface style",
+                text = stringResource(R.string.settings_light_surface_style),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.5.sp,
                 fontWeight = FontWeight.Medium,
@@ -1338,10 +1342,10 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             )
             Text(
                 text = when {
-                    isDarkThemeActive -> "Disabled in Dark Mode — requires Light Mode"
-                    state.isMonochrome -> "Locked to pure white by Monochrome mode"
-                    state.lightSurfaceStyle == LightSurfaceStyle.CRISP -> "Crisp #FFFFFF pure white background active"
-                    else -> "Soft warm alabaster paper surfaces active"
+                    isDarkThemeActive -> stringResource(R.string.settings_light_surface_disabled_dark)
+                    state.isMonochrome -> stringResource(R.string.settings_light_surface_locked_mono)
+                    state.lightSurfaceStyle == LightSurfaceStyle.CRISP -> stringResource(R.string.settings_light_surface_crisp_active)
+                    else -> stringResource(R.string.settings_light_surface_warm_active)
                 },
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
@@ -1353,7 +1357,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ExpressiveChip(
-                    label = "Warm Paper",
+                    label = stringResource(R.string.settings_warm_paper),
                     icon = Icons.Outlined.WbSunny,
                     selected = state.lightSurfaceStyle == LightSurfaceStyle.WARM,
                     enabled = lightSurfaceEnabled,
@@ -1361,7 +1365,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                     modifier = Modifier.weight(1f)
                 )
                 ExpressiveChip(
-                    label = "Crisp White",
+                    label = stringResource(R.string.settings_crisp_white),
                     icon = Icons.Outlined.LightMode,
                     selected = state.lightSurfaceStyle == LightSurfaceStyle.CRISP,
                     enabled = lightSurfaceEnabled,
@@ -1374,24 +1378,24 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 4: Color & Accent
     LookAndFeelSectionHeader(
-        title = "Color & Accent",
-        subtitle = "Palette mode, Material You, accent hue & surface balance"
+        title = stringResource(R.string.settings_color_accent),
+        subtitle = stringResource(R.string.settings_color_accent_sub)
     )
 
     val accentEnabled = !state.isMonochrome && !state.useDynamicSystemTheme
     val accentDisabledReason = when {
-        state.isMonochrome -> "Disabled because Absolute Black & White (Monochrome) removes all accent colors."
-        state.useDynamicSystemTheme -> "Disabled because Material You Dynamic Theme automatically derives accent colors from your wallpaper."
+        state.isMonochrome -> stringResource(R.string.settings_accent_disabled_mono)
+        state.useDynamicSystemTheme -> stringResource(R.string.settings_accent_disabled_dynamic)
         else -> null
     }
     val brightnessEnabled = !state.isMonochrome &&
         !(isDarkThemeActive && state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED) &&
         !(!isDarkThemeActive && state.lightSurfaceStyle == LightSurfaceStyle.CRISP)
     val brightnessDisabledReason = when {
-        state.isMonochrome -> "Disabled: Monochrome uses fixed pure black & white contrast."
-        isDarkThemeActive && state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> "Disabled: AMOLED Black locks background brightness to #000000."
-        !isDarkThemeActive && state.lightSurfaceStyle == LightSurfaceStyle.CRISP -> "Disabled: Crisp White locks background brightness to #FFFFFF."
-        else -> "Fine-tune background & card contrast"
+        state.isMonochrome -> stringResource(R.string.settings_balance_disabled_mono)
+        isDarkThemeActive && state.darkSurfaceStyle == DarkSurfaceStyle.AMOLED -> stringResource(R.string.settings_balance_disabled_amoled)
+        !isDarkThemeActive && state.lightSurfaceStyle == LightSurfaceStyle.CRISP -> stringResource(R.string.settings_balance_disabled_crisp)
+        else -> stringResource(R.string.settings_balance_fine_tune)
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1436,7 +1440,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 .then(
                     if (!dynamicEnabled) {
                         Modifier.clickable {
-                            onAction(AppAction.ShowToast("Turn off Absolute Black & White first to enable Material You"))
+                            onAction(AppAction.ShowToast(turnOffMonoFirstMsg))
                         }
                     } else Modifier
                 )
@@ -1460,7 +1464,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                         text = if (dynamicEnabled) {
                             stringResource(R.string.use_system_theme_color)
                         } else {
-                            "Disabled: Turn off Absolute Black & White to use wallpaper colors"
+                            stringResource(R.string.settings_disabled_turn_off_mono)
                         },
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
@@ -1491,7 +1495,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                             .background(colors.accent)
                     )
                     Text(
-                        text = "Active wallpaper accent applied",
+                        text = stringResource(R.string.settings_wallpaper_accent_applied),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Medium,
@@ -1511,7 +1515,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Accent presets",
+                text = stringResource(R.string.settings_accent_presets),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1546,13 +1550,13 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                                 if (accentEnabled) {
                                     onAction(AppAction.SetThemeHue(hue))
                                 } else {
-                                    onAction(AppAction.ShowToast(accentDisabledReason ?: "Accent presets are currently disabled"))
+                                    onAction(AppAction.ShowToast(accentDisabledReason ?: accentPresetsDisabledMsg))
                                 }
                             },
                         contentAlignment = Alignment.Center
                     ) {
                         if (isActive) {
-                            Icon(Icons.Default.Check, contentDescription = "Selected", tint = Color.White, modifier = Modifier.size(18.dp))
+                            Icon(Icons.Default.Check, contentDescription = stringResource(R.string.settings_selected), tint = Color.White, modifier = Modifier.size(18.dp))
                         }
                     }
                 }
@@ -1575,7 +1579,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Custom accent hue",
+                        text = stringResource(R.string.settings_custom_accent_hue),
                         fontFamily = LocalAppFont.current,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1633,7 +1637,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Surface brightness balance",
+                        text = stringResource(R.string.settings_surface_balance),
                         fontFamily = LocalAppFont.current,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1665,8 +1669,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 5: Canvas & Cards
     LookAndFeelSectionHeader(
-        title = "Canvas & Cards",
-        subtitle = "Background decoration and card border treatment"
+        title = stringResource(R.string.settings_canvas_cards),
+        subtitle = stringResource(R.string.settings_canvas_cards_sub)
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1680,7 +1684,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Background canvas",
+                text = stringResource(R.string.settings_background_canvas),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1711,7 +1715,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Card border style",
+                text = stringResource(R.string.settings_card_border_style),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1735,8 +1739,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 3: Icons & Typography
     LookAndFeelSectionHeader(
-        title = "Icons & Typography",
-        subtitle = "Icon silhouette, font family, formatting & text sizing"
+        title = stringResource(R.string.settings_icons_typography),
+        subtitle = stringResource(R.string.settings_icons_typography_sub)
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1750,7 +1754,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Icon shape",
+                text = stringResource(R.string.settings_icon_shape),
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1784,9 +1788,9 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                             contentAlignment = Alignment.Center
                         ) {
                             if (isSelected) {
-                                Icon(Icons.Default.Check, contentDescription = "Selected", tint = colors.ink, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Default.Check, contentDescription = stringResource(R.string.settings_selected), tint = colors.ink, modifier = Modifier.size(18.dp))
                             } else if (shapeType == IconShapeType.AUTO) {
-                                Icon(Icons.Outlined.Casino, contentDescription = "Auto", tint = colors.ink.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.Casino, contentDescription = stringResource(R.string.settings_auto), tint = colors.ink.copy(alpha = 0.7f), modifier = Modifier.size(18.dp))
                             }
                         }
                         Text(
@@ -1802,7 +1806,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             }
             if (state.iconShapeSetting == IconShapeType.AUTO) {
                 Text(
-                    text = "Changes each time you open the app",
+                    text = stringResource(R.string.settings_auto_icon_sub),
                     fontSize = 12.sp,
                     fontFamily = LocalAppFont.current,
                     color = colors.muted
@@ -1821,8 +1825,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Invert text color", fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
-                Text("Text on accent surfaces", fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
+                Text(stringResource(R.string.settings_invert_text_color), fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
+                Text(stringResource(R.string.settings_invert_text_sub), fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
             }
             ExpressiveSwitch(
                 checked = state.invertText,
@@ -1839,7 +1843,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Font family", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(stringResource(R.string.settings_font_family), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1865,7 +1869,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Text formatting", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(stringResource(R.string.settings_text_formatting), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -1896,7 +1900,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Title text scale", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(stringResource(R.string.settings_title_text_scale), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
                 Text("%.2fx".format(state.mainTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
             }
             ExpressiveSlider(
@@ -1920,7 +1924,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Subtitle text scale", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(stringResource(R.string.settings_subtitle_text_scale), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
                 Text("%.2fx".format(state.subTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
             }
             ExpressiveSlider(
@@ -1933,8 +1937,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
 
     // Group 4: Layout & Navigation
     LookAndFeelSectionHeader(
-        title = "Layout & Navigation",
-        subtitle = "Spacing, corner radius, default folder view & file visibility"
+        title = stringResource(R.string.settings_layout_nav),
+        subtitle = stringResource(R.string.settings_layout_nav_sub)
     )
 
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -1947,7 +1951,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("List spacing & density", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(stringResource(R.string.settings_list_spacing), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -1977,7 +1981,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Corner roundness", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(stringResource(R.string.settings_corner_roundness), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
                 Text("${(state.cornerRoundness * 100).toInt()}%", fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -2002,20 +2006,20 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Text("Default view mode", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+            Text(stringResource(R.string.settings_default_view_mode), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 ExpressiveChip(
-                    label = "List",
+                    label = stringResource(R.string.settings_list),
                     icon = Icons.AutoMirrored.Outlined.ViewList,
                     selected = state.isListMode,
                     onClick = { if (!state.isListMode) onAction(AppAction.SetListMode(true)) },
                     modifier = Modifier.weight(1f)
                 )
                 ExpressiveChip(
-                    label = "Grid",
+                    label = stringResource(R.string.settings_grid),
                     icon = Icons.Outlined.GridView,
                     selected = !state.isListMode,
                     onClick = { if (state.isListMode) onAction(AppAction.SetListMode(false)) },
@@ -2038,8 +2042,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Grid columns", fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-                Text("${state.gridColumns} columns", fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text(stringResource(R.string.settings_grid_columns), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(stringResource(R.string.settings_columns_count_fmt, state.gridColumns), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
             }
             ExpressiveSlider(
                 value = state.gridColumns.toFloat(),
@@ -2064,8 +2068,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Show navigation labels", fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
-                Text("Display active tab text inside bottom dock", fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
+                Text(stringResource(R.string.settings_show_nav_labels), fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
+                Text(stringResource(R.string.settings_show_nav_labels_sub), fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
             }
             ExpressiveSwitch(
                 checked = state.showNavLabels,
@@ -2084,8 +2088,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Show file extensions", fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
-                Text("Include .pdf, .jpg, .zip suffixes in lists", fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
+                Text(stringResource(R.string.settings_show_file_ext), fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
+                Text(stringResource(R.string.settings_show_file_ext_sub), fontFamily = LocalAppFont.current, fontSize = 12.sp, color = colors.muted)
             }
             ExpressiveSwitch(
                 checked = state.showFileExtensions,
@@ -2123,7 +2127,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
             .fillMaxWidth()
             .orionSpringClick(RoundedCornerShape(22.dp)) {
                 onAction(AppAction.ResetLookAndFeel)
-                onAction(AppAction.ShowToast("Look & feel reset to defaults"))
+                onAction(AppAction.ShowToast(lookFeelResetMsg))
             }
             .background(resetBg, RoundedCornerShape(22.dp))
             .padding(horizontal = 18.dp, vertical = 16.dp),
@@ -2145,14 +2149,14 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Reset look & feel",
+                text = stringResource(R.string.settings_reset_look_feel),
                 fontFamily = LocalAppFont.current,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = resetFg
             )
             Text(
-                text = "Restore default FILO theme, typography & spacing",
+                text = stringResource(R.string.settings_reset_look_feel_sub),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 color = resetFg.copy(alpha = 0.8f)
@@ -2281,6 +2285,9 @@ private fun DisabledReasonBanner(
 private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Unit) {
     val colors = ExpressiveTheme.colors
     val context = LocalContext.current
+    val enterBothPasswordsMsg = stringResource(R.string.settings_enter_both_passwords)
+    val biometricAddFirstMsg = stringResource(R.string.settings_biometric_add_first)
+    val biometricHwUnavailableMsg = stringResource(R.string.settings_biometric_hw_unavailable)
     val prefs = remember { context.getSharedPreferences("sift_prefs", Context.MODE_PRIVATE) }
     var oldPassword by remember { mutableStateOf("") }
     var currentPassword by remember { mutableStateOf("") }
@@ -2302,7 +2309,7 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
-                    text = "Lock password",
+                    text = stringResource(R.string.settings_lock_password),
                     fontFamily = LocalAppFont.current,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -2310,7 +2317,7 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
                 )
                 if (state.isDefaultLockPassword) {
                     Text(
-                        text = "Default password is 0000 until changed",
+                        text = stringResource(R.string.settings_lock_password_sub),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted
@@ -2370,7 +2377,7 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
                         oldPassword = ""
                         currentPassword = ""
                     } else {
-                        onAction(AppAction.ShowToast("Enter both passwords"))
+                        onAction(AppAction.ShowToast(enterBothPasswordsMsg))
                     }
                 },
                 shape = CircleShape,
@@ -2382,7 +2389,7 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
                     .fillMaxWidth()
                     .height(48.dp)
             ) {
-                Text("Update password", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.settings_update_password), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -2412,14 +2419,14 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
                 )
                 Column {
                     Text(
-                        text = "App lock",
+                        text = stringResource(R.string.settings_app_lock),
                         fontFamily = LocalAppFont.current,
                         fontSize = 14.5.sp,
                         fontWeight = FontWeight.Medium,
                         color = colors.text
                     )
                     Text(
-                        text = "Lock FILO on launch & when returning from background",
+                        text = stringResource(R.string.settings_app_lock_sub),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted
@@ -2434,21 +2441,21 @@ private fun SettingsSecurityContent(state: AppState, onAction: (AppAction) -> Un
 
         val biometricSubtitle = when {
             biometricAvailability == BiometricAvailability.READY ->
-                "Use fingerprint for App Lock, Vault & locked files"
+                stringResource(R.string.settings_biometric_sub)
             canUseDeviceCred ->
-                "No fingerprint enrolled · Device lock screen will be used"
+                stringResource(R.string.settings_biometric_none_device)
             biometricAvailability == BiometricAvailability.NOT_ENROLLED ->
-                "No fingerprint enrolled in Android Settings"
+                stringResource(R.string.settings_biometric_none_settings)
             else ->
-                "Biometric sensor unavailable on this device"
+                stringResource(R.string.settings_biometric_unavailable)
         }
 
         val onToggleBiometric: (Boolean) -> Unit = { enabled ->
             if (enabled && biometricAvailability != BiometricAvailability.READY && !canUseDeviceCred) {
                 val msg = if (biometricAvailability == BiometricAvailability.NOT_ENROLLED) {
-                    "Add a fingerprint in your device Settings first"
+                    biometricAddFirstMsg
                 } else {
-                    "Biometric hardware is unavailable on this device"
+                    biometricHwUnavailableMsg
                 }
                 onAction(AppAction.ShowToast(msg))
             } else {
@@ -2558,7 +2565,7 @@ private fun SettingsOrganiserContent(
                     )
                     Spacer(modifier = Modifier.height(2.dp))
                     Text(
-                        text = pathValue.ifEmpty { "Not set" },
+                        text = pathValue.ifEmpty { stringResource(R.string.settings_not_set) },
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted,
@@ -2568,7 +2575,7 @@ private fun SettingsOrganiserContent(
                 }
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "Change folder",
+                    contentDescription = stringResource(R.string.settings_change_folder),
                     tint = colors.muted,
                     modifier = Modifier.size(18.dp)
                 )
@@ -2617,7 +2624,7 @@ private fun SettingsNearbyShareContent(
                 shape = OrionShapes.Cookie6Shape
             )
             Column(modifier = Modifier.weight(1f)) {
-                Text("Device visible name", fontFamily = LocalAppFont.current, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text(stringResource(R.string.settings_device_visible_name), fontFamily = LocalAppFont.current, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
                 Text(
                     text = state.nearbyDeviceName.ifEmpty { "${Build.MANUFACTURER} ${Build.MODEL}" },
                     fontFamily = LocalAppFont.current,
@@ -2628,13 +2635,13 @@ private fun SettingsNearbyShareContent(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = "Name visible during nearby discovery",
+                    text = stringResource(R.string.settings_device_visible_sub),
                     fontFamily = LocalAppFont.current,
                     fontSize = 11.5.sp,
                     color = colors.muted
                 )
             }
-            Icon(Icons.Outlined.Edit, contentDescription = "Edit device name", tint = colors.accent, modifier = Modifier.size(18.dp))
+            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.settings_edit_device_name), tint = colors.accent, modifier = Modifier.size(18.dp))
         }
 
         // 2. Received Files Destination
@@ -2646,7 +2653,7 @@ private fun SettingsNearbyShareContent(
                 .background(colors.container)
                 .padding(16.dp)
         ) {
-            Text("Received files location", fontFamily = LocalAppFont.current, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+            Text(stringResource(R.string.settings_received_location), fontFamily = LocalAppFont.current, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
             Spacer(modifier = Modifier.height(3.dp))
             Text(
                 text = displayPath,
@@ -2657,7 +2664,7 @@ private fun SettingsNearbyShareContent(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "Incoming files will be saved in this folder",
+                text = stringResource(R.string.settings_received_location_sub),
                 fontFamily = LocalAppFont.current,
                 fontSize = 11.5.sp,
                 color = colors.muted
@@ -2677,20 +2684,20 @@ private fun SettingsNearbyShareContent(
                 ) {
                     Icon(Icons.Outlined.Folder, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(modifier = Modifier.width(6.dp))
-                    Text("Change folder", fontFamily = LocalAppFont.current, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.settings_change_folder), fontFamily = LocalAppFont.current, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold)
                 }
 
                 if (state.nearbyReceivePath.isNotEmpty() && state.nearbyReceivePath != defaultPath) {
                     OutlinedButton(
                         onClick = {
                             onAction(AppAction.NearbyShareAction.SetReceivePath(defaultPath))
-                            onAction(AppAction.ShowToast("Reset to default download folder"))
+                            onAction(AppAction.ShowToast(resetDefaultFolderMsg))
                         },
                         modifier = Modifier.height(40.dp),
                         shape = CircleShape,
                         contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
                     ) {
-                        Text("Reset", fontFamily = LocalAppFont.current, fontSize = 12.5.sp, color = colors.muted)
+                        Text(stringResource(R.string.reset), fontFamily = LocalAppFont.current, fontSize = 12.5.sp, color = colors.muted)
                     }
                 }
             }
@@ -2708,12 +2715,12 @@ private fun SettingsNearbyShareContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text("Ask before receiving", fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
+                Text(stringResource(R.string.settings_ask_before_receiving), fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
                 Text(
                     text = if (state.nearbyAskBeforeReceiving)
-                        "Confirmation popup to accept or decline files"
+                        stringResource(R.string.settings_ask_before_receiving_on)
                     else
-                        "Directly accepts and saves files without asking",
+                        stringResource(R.string.settings_ask_before_receiving_off),
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.sp,
                     color = colors.muted
@@ -2731,12 +2738,12 @@ private fun SettingsNearbyShareContent(
         GradientAlertDialog(
             onDismissRequest = { showNameDialog = false },
             title = {
-                Text("Change Device Name", fontFamily = LocalAppFont.current, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                Text(stringResource(R.string.settings_change_device_name), fontFamily = LocalAppFont.current, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
             },
             text = {
                 Column {
                     Text(
-                        text = "Enter the name other devices will see when discovering this device.",
+                        text = stringResource(R.string.settings_change_device_name_sub),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.5.sp,
                         color = colors.muted
@@ -2746,7 +2753,7 @@ private fun SettingsNearbyShareContent(
                         value = tempDeviceName,
                         onValueChange = { tempDeviceName = it },
                         singleLine = true,
-                        placeholder = { Text("Device name", color = colors.muted) },
+                        placeholder = { Text(stringResource(R.string.settings_device_name_placeholder), color = colors.muted) },
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(18.dp),
                         colors = OutlinedTextFieldDefaults.colors(
@@ -2766,21 +2773,21 @@ private fun SettingsNearbyShareContent(
                         val trimmed = tempDeviceName.trim()
                         if (trimmed.isNotEmpty()) {
                             onAction(AppAction.NearbyShareAction.SetDeviceName(trimmed))
-                            onAction(AppAction.ShowToast("Device name updated to $trimmed"))
+                            onAction(AppAction.ShowToast(context.getString(R.string.settings_device_name_updated_fmt, trimmed)))
                             showNameDialog = false
                         } else {
-                            onAction(AppAction.ShowToast("Device name cannot be empty"))
+                            onAction(AppAction.ShowToast(deviceNameEmptyMsg))
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink),
                     shape = CircleShape
                 ) {
-                    Text("Save", fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save), fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showNameDialog = false }) {
-                    Text("Cancel", color = colors.muted)
+                    Text(stringResource(R.string.cancel), color = colors.muted)
                 }
             }
         )
@@ -2794,10 +2801,10 @@ private fun SettingsNearbyShareContent(
 @Composable
 private fun SettingsViewersContent(state: AppState, onAction: (AppAction) -> Unit) {
     val rows = listOf(
-        Triple("Docs, PDF & Office", state.viewerTextPdf, "Text/PDF"),
-        Triple("Music", state.viewerMusic, "Music"),
-        Triple("Image", state.viewerImage, "Image"),
-        Triple("Video", state.viewerVideo, "Video")
+        Triple(stringResource(R.string.settings_viewer_docs_label), state.viewerTextPdf, "Text/PDF"),
+        Triple(stringResource(R.string.settings_viewer_music_label), state.viewerMusic, "Music"),
+        Triple(stringResource(R.string.settings_viewer_image_label), state.viewerImage, "Image"),
+        Triple(stringResource(R.string.settings_viewer_video_label), state.viewerVideo, "Video")
     )
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
         rows.forEachIndexed { idx, (label, current, key) ->
@@ -2835,7 +2842,7 @@ private fun ExpressiveViewerRow(
     ) {
         Text(label, fontFamily = LocalAppFont.current, fontSize = 14.5.sp, fontWeight = FontWeight.Medium, color = colors.text)
 
-        val displayValue = if (currentValue == "External") "Device default" else currentValue
+        val displayValue = if (currentValue == "In-app") stringResource(R.string.in_app_viewer) else stringResource(R.string.device_default_viewer)
         Box {
             Row(
                 modifier = Modifier
@@ -3064,7 +3071,7 @@ private fun LanguageOptionRow(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = "Selected",
+                contentDescription = stringResource(R.string.settings_selected),
                 tint = colors.ink,
                 modifier = Modifier.size(18.dp)
             )
@@ -3080,6 +3087,8 @@ private fun LanguageOptionRow(
 private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
     val colors = ExpressiveTheme.colors
     val context = LocalContext.current
+    val resetDefaultFolderMsg = stringResource(R.string.settings_reset_default_folder_toast)
+    val deviceNameEmptyMsg = stringResource(R.string.settings_device_name_empty)
     val developerName = "Rajesh"
     val githubUrl = "https://github.com/Rajesh2215043"
     val emailAddress = "rajeshsakti151@gmail.com"
@@ -3087,7 +3096,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
     fun copyToClipboard(label: String, text: String) {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
         clipboard?.setPrimaryClip(ClipData.newPlainText(label, text))
-        onAction(AppAction.ShowToast("$label copied"))
+        onAction(AppAction.ShowToast(context.getString(R.string.settings_copied_fmt, label)))
     }
 
     fun openUrl(url: String) {
@@ -3097,7 +3106,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            copyToClipboard("Link", url)
+            copyToClipboard(context.getString(R.string.settings_copy_link_label), url)
         }
     }
 
@@ -3109,7 +3118,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             }
             context.startActivity(intent)
         } catch (_: Exception) {
-            copyToClipboard("Email", email)
+            copyToClipboard(context.getString(R.string.settings_copy_email_label), email)
         }
     }
 
@@ -3141,7 +3150,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                     .padding(horizontal = 10.dp, vertical = 4.dp)
             ) {
                 Text(
-                    text = "CREATOR & DEVELOPER",
+                    text = stringResource(R.string.settings_creator_developer),
                     fontFamily = LocalAppFont.current,
                     fontSize = 10.5.sp,
                     fontWeight = FontWeight.Bold,
@@ -3197,7 +3206,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             }
 
             Text(
-                text = "Building fast, clutter-free mobile tools with expressive design and strict respect for user privacy.",
+                text = stringResource(R.string.settings_dev_bio),
                 fontFamily = LocalAppFont.current,
                 fontSize = 13.sp,
                 lineHeight = 19.sp,
@@ -3213,7 +3222,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                     index = 0,
                     total = 2,
                     onClick = { openUrl(githubUrl) },
-                    onCopy = { copyToClipboard("GitHub link", githubUrl) }
+                    onCopy = { copyToClipboard(context.getString(R.string.settings_copy_github_label), githubUrl) }
                 )
                 AboutActionRow(
                     icon = Icons.Outlined.Email,
@@ -3223,7 +3232,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                     index = 1,
                     total = 2,
                     onClick = { openEmail(emailAddress) },
-                    onCopy = { copyToClipboard("Email address", emailAddress) }
+                    onCopy = { copyToClipboard(context.getString(R.string.settings_copy_email_addr_label), emailAddress) }
                 )
             }
         }
@@ -3258,14 +3267,14 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Warm greetings from $developerName!",
+                    text = stringResource(R.string.settings_warm_greetings_fmt, developerName),
                     fontFamily = LocalAppFont.current,
                     fontSize = 16.sp,
                     fontWeight = FontWeight.SemiBold,
                     color = greetFg
                 )
                 Text(
-                    text = "Thank you for choosing FILO",
+                    text = stringResource(R.string.settings_thank_you),
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.sp,
                     color = greetFg.copy(alpha = 0.78f)
@@ -3273,7 +3282,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             }
         }
         Text(
-            text = "Crafted with care to make managing, organising, and sharing your files effortless, private, and joyful every day. Wishing you smooth workflows and happy exploring!",
+            text = stringResource(R.string.settings_thank_you_body),
             fontFamily = LocalAppFont.current,
             fontSize = 13.sp,
             lineHeight = 19.sp,
@@ -3294,7 +3303,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = "Send Feedback",
+                text = stringResource(R.string.settings_send_feedback),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -3305,7 +3314,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
 
     // 4. Modern 2×2 Essentials Bento Grid
     Text(
-        text = "App Essentials",
+        text = stringResource(R.string.settings_app_essentials),
         fontFamily = LocalAppFont.current,
         fontSize = 13.sp,
         fontWeight = FontWeight.SemiBold,
@@ -3321,17 +3330,17 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             AboutEssentialTile(
                 icon = Icons.Outlined.FolderSpecial,
                 accent = ExpressiveTokens.OrionBlue,
-                label = "Storage",
-                value = "Local & OTG",
-                detail = "Direct & SAF access",
+                label = stringResource(R.string.settings_about_storage_label),
+                value = stringResource(R.string.settings_about_storage_val),
+                detail = stringResource(R.string.settings_about_storage_detail),
                 modifier = Modifier.weight(1f)
             )
             AboutEssentialTile(
                 icon = Icons.Outlined.VerifiedUser,
                 accent = ExpressiveTokens.OrionGreen,
-                label = "Privacy",
-                value = "100% Offline",
-                detail = "Zero ads or tracking",
+                label = stringResource(R.string.settings_about_privacy_label),
+                value = stringResource(R.string.settings_about_privacy_val),
+                detail = stringResource(R.string.settings_about_privacy_detail),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -3342,17 +3351,17 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
             AboutEssentialTile(
                 icon = Icons.Outlined.Build,
                 accent = ExpressiveTokens.OrionPurple,
-                label = "Architecture",
+                label = stringResource(R.string.settings_about_arch_label),
                 value = "Kotlin + M3",
-                detail = "Jetpack Compose",
+                detail = stringResource(R.string.settings_about_arch_detail),
                 modifier = Modifier.weight(1f)
             )
             AboutEssentialTile(
                 icon = Icons.Outlined.Gavel,
                 accent = ExpressiveTokens.OrionAmber,
-                label = "License",
-                value = "MIT License",
-                detail = "Open Source",
+                label = stringResource(R.string.settings_about_license_label),
+                value = stringResource(R.string.settings_about_license_val),
+                detail = stringResource(R.string.settings_about_license_detail),
                 modifier = Modifier.weight(1f)
             )
         }
@@ -3376,7 +3385,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = "Environment",
+                text = stringResource(R.string.settings_environment),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 color = colors.muted
@@ -3535,7 +3544,7 @@ private fun AboutActionRow(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.ContentCopy,
-                    contentDescription = "Copy $title",
+                    contentDescription = stringResource(R.string.settings_copy_item_fmt, title),
                     tint = colors.muted,
                     modifier = Modifier.size(17.dp)
                 )
@@ -3544,7 +3553,7 @@ private fun AboutActionRow(
         if (onClick != null) {
             Icon(
                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                contentDescription = "Open $title",
+                contentDescription = stringResource(R.string.settings_open_item_fmt, title),
                 tint = colors.accent,
                 modifier = Modifier.size(18.dp)
             )

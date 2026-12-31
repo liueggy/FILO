@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
@@ -169,12 +172,12 @@ fun SmartSearchFilterRow(
             verticalAlignment = Alignment.CenterVertically
         ) {
             SmartChip(
-                label = "Today",
+                label = stringResource(R.string.search_today),
                 selected = filter.maxAgeDays == 1,
                 onClick = { onFilterChange(filter.copy(maxAgeDays = if (filter.maxAgeDays == 1) null else 1)) }
             )
             SmartChip(
-                label = "7 days",
+                label = stringResource(R.string.search_7_days),
                 selected = filter.maxAgeDays == 7,
                 onClick = { onFilterChange(filter.copy(maxAgeDays = if (filter.maxAgeDays == 7) null else 7)) }
             )
@@ -208,7 +211,7 @@ fun SmartSearchFilterRow(
             )
             if (filter.isActive && onSavePreset != null) {
                 SmartChip(
-                    label = "Save",
+                    label = stringResource(R.string.save),
                     selected = false,
                     accent = ExpressiveColors.OrionTeal,
                     onClick = onSavePreset
@@ -216,7 +219,7 @@ fun SmartSearchFilterRow(
             }
             if (filter.isActive) {
                 SmartChip(
-                    label = "Clear",
+                    label = stringResource(R.string.clear),
                     selected = false,
                     accent = ExpressiveColors.OrionRose,
                     onClick = { onFilterChange(SmartSearchFilter()) }

@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
@@ -216,7 +219,7 @@ fun ExpressiveScreenHeader(
                                 Spacer(modifier = Modifier.width(2.dp))
                                 Icon(
                                     imageVector = Icons.Default.ArrowDropDown,
-                                    contentDescription = "Switch storage",
+                                    contentDescription = stringResource(R.string.browse_switch_storage),
                                     tint = colors.muted,
                                     modifier = Modifier.size(16.dp)
                                 )
@@ -316,7 +319,7 @@ fun ExpressiveScreenHeader(
                     ) {
                         Icon(
                             imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = "AI Search / Organise",
+                            contentDescription = stringResource(R.string.ai_search_organise),
                             tint = colors.accent,
                             modifier = Modifier.size(18.dp)
                         )

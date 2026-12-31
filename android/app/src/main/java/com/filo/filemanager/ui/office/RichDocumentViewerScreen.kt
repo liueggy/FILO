@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.office
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.annotation.SuppressLint
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -150,7 +153,7 @@ fun RichDocumentViewerScreen(
                     ) {
                         ExpressiveCircularLoader(size = 44.dp, strokeWidth = 4.dp, color = colors.accent)
                         Text(
-                            text = "Formatting document…",
+                            text = stringResource(R.string.rich_formatting),
                             fontFamily = LocalAppFont.current,
                             fontSize = 13.sp,
                             color = colors.muted
@@ -168,7 +171,7 @@ fun RichDocumentViewerScreen(
                         .padding(24.dp)
                 ) {
                     IconButton(onClick = onClose) {
-                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.text)
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
                     }
                     Spacer(modifier = Modifier.weight(1f))
                     Column(
@@ -183,7 +186,7 @@ fun RichDocumentViewerScreen(
                             shape = OrionShapes.Cookie9Shape
                         )
                         Text(
-                            text = "Unable to open document",
+                            text = stringResource(R.string.rich_unable_open),
                             fontFamily = LocalAppFont.current,
                             fontSize = 18.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -210,7 +213,7 @@ fun RichDocumentViewerScreen(
                         ) {
                             Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(8.dp))
-                            Text("Open With", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                            Text(stringResource(R.string.open_with), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                         }
                     }
                     Spacer(modifier = Modifier.weight(1f))
@@ -243,7 +246,7 @@ fun RichDocumentViewerScreen(
                         IconButton(onClick = onClose, modifier = Modifier.size(38.dp)) {
                             Icon(
                                 Icons.AutoMirrored.Filled.ArrowBack,
-                                contentDescription = "Back",
+                                contentDescription = stringResource(R.string.back),
                                 tint = colors.text
                             )
                         }
@@ -278,7 +281,7 @@ fun RichDocumentViewerScreen(
                                 }
                                 if (data.wordCount > 0) {
                                     Text(
-                                        text = "${data.wordCount} words",
+                                        text = stringResource(R.string.rich_word_count_fmt, data.wordCount),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 11.sp,
                                         color = colors.muted
@@ -300,7 +303,7 @@ fun RichDocumentViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.Search,
-                                contentDescription = "Find in document",
+                                contentDescription = stringResource(R.string.rich_find_in_doc),
                                 tint = if (searchOpen) colors.accent else colors.text,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -331,7 +334,7 @@ fun RichDocumentViewerScreen(
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.MoreVert,
-                                    contentDescription = "Document options",
+                                    contentDescription = stringResource(R.string.rich_doc_options),
                                     tint = colors.text,
                                     modifier = Modifier.size(20.dp)
                                 )
@@ -349,7 +352,7 @@ fun RichDocumentViewerScreen(
                                             horizontalArrangement = Arrangement.spacedBy(12.dp)
                                         ) {
                                             Icon(Icons.Outlined.TextDecrease, null, tint = colors.text, modifier = Modifier.size(18.dp))
-                                            Text("Text size: $textZoomPercent%", fontFamily = LocalAppFont.current, color = colors.text)
+                                            Text(stringResource(R.string.rich_text_size_fmt, textZoomPercent), fontFamily = LocalAppFont.current, color = colors.text)
                                         }
                                     },
                                     trailingIcon = {
@@ -386,7 +389,7 @@ fun RichDocumentViewerScreen(
                                 )
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.Outlined.Print, null, tint = colors.text) },
-                                    text = { Text("Print / Export PDF", fontFamily = LocalAppFont.current, color = colors.text) },
+                                    text = { Text(stringResource(R.string.rich_print_export_pdf), fontFamily = LocalAppFont.current, color = colors.text) },
                                     onClick = {
                                         showMoreMenu = false
                                         val wv = webViewRef ?: return@DropdownMenuItem
@@ -405,7 +408,7 @@ fun RichDocumentViewerScreen(
                                 )
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.Outlined.ContentCopy, null, tint = colors.text) },
-                                    text = { Text("Copy Document Text", fontFamily = LocalAppFont.current, color = colors.text) },
+                                    text = { Text(stringResource(R.string.rich_copy_doc_text), fontFamily = LocalAppFont.current, color = colors.text) },
                                     onClick = {
                                         showMoreMenu = false
                                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -415,7 +418,7 @@ fun RichDocumentViewerScreen(
                                 )
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.Outlined.Share, null, tint = colors.text) },
-                                    text = { Text("Share File", fontFamily = LocalAppFont.current, color = colors.text) },
+                                    text = { Text(stringResource(R.string.rich_share_file), fontFamily = LocalAppFont.current, color = colors.text) },
                                     onClick = {
                                         showMoreMenu = false
                                         runCatching {
@@ -432,7 +435,7 @@ fun RichDocumentViewerScreen(
                                 )
                                 DropdownMenuItem(
                                     leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = colors.text) },
-                                    text = { Text("Open With External App", fontFamily = LocalAppFont.current, color = colors.text) },
+                                    text = { Text(stringResource(R.string.rich_open_external), fontFamily = LocalAppFont.current, color = colors.text) },
                                     onClick = {
                                         showMoreMenu = false
                                         openFileInExternalApp(context, fileItem, getMimeTypeForFile(fileItem.name)) { msg ->
@@ -463,7 +466,7 @@ fun RichDocumentViewerScreen(
                                 onValueChange = { searchQuery = it },
                                 singleLine = true,
                                 placeholder = {
-                                    Text("Find in document…", fontFamily = LocalAppFont.current, fontSize = 13.sp)
+                                    Text(stringResource(R.string.rich_find_in_doc_hint), fontFamily = LocalAppFont.current, fontSize = 13.sp)
                                 },
                                 leadingIcon = {
                                     Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -483,14 +486,14 @@ fun RichDocumentViewerScreen(
                                     enabled = totalMatches > 0,
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = "Previous match")
+                                    Icon(Icons.Filled.KeyboardArrowUp, contentDescription = stringResource(R.string.doc_prev_match))
                                 }
                                 IconButton(
                                     onClick = { webViewRef?.findNext(true) },
                                     enabled = totalMatches > 0,
                                     modifier = Modifier.size(32.dp)
                                 ) {
-                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = "Next match")
+                                    Icon(Icons.Filled.KeyboardArrowDown, contentDescription = stringResource(R.string.doc_next_match))
                                 }
                             }
                             IconButton(
@@ -501,7 +504,7 @@ fun RichDocumentViewerScreen(
                                 },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Filled.Close, contentDescription = "Close find")
+                                Icon(Icons.Filled.Close, contentDescription = stringResource(R.string.rich_close_find))
                             }
                         }
                     }

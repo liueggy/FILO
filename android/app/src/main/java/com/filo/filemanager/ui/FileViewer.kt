@@ -137,7 +137,7 @@ fun PdfViewer(file: File, cornerRoundness: Float = 0.5f) {
                         size = 40.dp
                     )
                     Text(
-                        text = "Password required",
+                        text = stringResource(R.string.archive_password_required),
                         fontFamily = LocalAppFont.current,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -216,7 +216,7 @@ fun PdfViewer(file: File, cornerRoundness: Float = 0.5f) {
         errorMsg != null && !needsPassword -> {
             OrionEmptyState(
                 icon = Icons.Outlined.PictureAsPdf,
-                title = "Cannot open PDF",
+                title = stringResource(R.string.viewer_cannot_open_pdf),
                 body = stringResource(R.string.error_opening_pdf, errorMsg!!),
                 accent = ExpressiveColors.OrionRose
             )
@@ -362,7 +362,7 @@ fun ZipViewer(file: File) {
         errorMsg != null -> {
             OrionEmptyState(
                 icon = Icons.Outlined.FolderZip,
-                title = "Unable to inspect archive",
+                title = stringResource(R.string.viewer_unable_inspect_archive),
                 body = stringResource(R.string.error_opening_zip, errorMsg!!),
                 accent = ExpressiveColors.OrionRose
             )

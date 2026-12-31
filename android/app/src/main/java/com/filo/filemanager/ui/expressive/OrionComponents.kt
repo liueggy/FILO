@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -326,7 +329,7 @@ fun OrionSearchHeader(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Clear",
+                        contentDescription = stringResource(R.string.clear),
                         tint = colors.muted,
                         modifier = Modifier.size(18.dp)
                     )
@@ -374,7 +377,7 @@ fun OrionTrashIconButton(
         ) {
             Icon(
                 imageVector = Icons.Outlined.DeleteOutline,
-                contentDescription = "Recycle Bin",
+                contentDescription = stringResource(R.string.trash_title),
                 tint = colors.text,
                 modifier = Modifier.size(23.dp)
             )
@@ -426,7 +429,7 @@ fun OrionSettingsAndTrashActions(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Settings,
-                    contentDescription = "Settings",
+                    contentDescription = stringResource(R.string.settings_label),
                     tint = colors.text,
                     modifier = Modifier.size(23.dp)
                 )
@@ -596,7 +599,7 @@ fun OrionSectionHeader(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                    contentDescription = "See all $title",
+                    contentDescription = stringResource(R.string.see_all_fmt, title),
                     tint = colors.text,
                     modifier = Modifier.size(19.dp)
                 )
@@ -994,7 +997,7 @@ fun OrionTopBar(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.back),
                 tint = colors.text,
                 modifier = Modifier.size(20.dp)
             )

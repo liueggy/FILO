@@ -37,6 +37,8 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -218,7 +220,7 @@ fun TextEditorViewerScreen(
                     activeFileName = resolveDisplayName(context, uri) ?: activeFileName
                     savedTextSnapshot = contentToWrite
                     totalFileBytes = contentToWrite.toByteArray(selectedEncoding.charset).size.toLong()
-                    onAction(AppAction.ShowToast("Saved to $activeFileName"))
+                    onAction(AppAction.ShowToast(context.getString(R.string.editor_saved_to_fmt, activeFileName)))
                     onFileSaved()
                     if (closeAfterSave) {
                         closeAfterSave = false
@@ -226,7 +228,7 @@ fun TextEditorViewerScreen(
                     }
                 } else {
                     closeAfterSave = false
-                    onAction(AppAction.ShowToast("Save failed: $err"))
+                    onAction(AppAction.ShowToast(context.getString(R.string.editor_save_failed_fmt, err)))
                 }
             }
         } else {
@@ -239,7 +241,7 @@ fun TextEditorViewerScreen(
         val content = editorValue.text
         if (isRemoteUnsaveable) {
             pendingSaveText = content
-            onAction(AppAction.ShowToast("Choose a local or cloud document location to save"))
+            onAction(AppAction.ShowToast(context.getString(R.string.editor_choose_location_to_save)))
             safCreateDocumentLauncher.launch(activeFileName)
             return
         }
@@ -254,13 +256,13 @@ fun TextEditorViewerScreen(
             if (error == null) {
                 savedTextSnapshot = content
                 totalFileBytes = content.toByteArray(selectedEncoding.charset).size.toLong()
-                onAction(AppAction.ShowToast("Saved $activeFileName"))
+                onAction(AppAction.ShowToast(context.getString(R.string.editor_saved_fmt, activeFileName)))
                 onFileSaved()
                 onComplete?.invoke(true)
             } else {
                 // Fallback to SAF picker for restricted SD cards / scoped paths
                 pendingSaveText = content
-                onAction(AppAction.ShowToast("Direct write restricted — choose save destination"))
+                onAction(AppAction.ShowToast(context.getString(R.string.editor_direct_write_restricted)))
                 safCreateDocumentLauncher.launch(activeFileName)
                 onComplete?.invoke(false)
             }
@@ -444,7 +446,7 @@ fun TextEditorViewerScreen(
             },
             title = {
                 Text(
-                    text = "Unsaved changes",
+                    text = stringResource(R.string.editor_unsaved_changes),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.text
@@ -452,7 +454,7 @@ fun TextEditorViewerScreen(
             },
             text = {
                 Text(
-                    text = "Save changes to \"$activeFileName\" before closing?",
+                    text = stringResource(R.string.editor_save_changes_confirm_fmt, activeFileName),
                     fontFamily = LocalAppFont.current,
                     fontSize = 14.sp,
                     color = colors.muted
@@ -475,13 +477,13 @@ fun TextEditorViewerScreen(
                         contentColor = colors.ink
                     )
                 ) {
-                    Text("Save", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { showUnsavedDialog = false }) {
-                        Text("Cancel", fontFamily = LocalAppFont.current, color = colors.muted)
+                        Text(stringResource(R.string.cancel), fontFamily = LocalAppFont.current, color = colors.muted)
                     }
                     TextButton(
                         onClick = {
@@ -490,7 +492,7 @@ fun TextEditorViewerScreen(
                         }
                     ) {
                         Text(
-                            "Discard",
+                            stringResource(R.string.discard),
                             fontFamily = LocalAppFont.current,
                             color = ExpressiveTokens.OrionRose,
                             fontWeight = FontWeight.SemiBold
@@ -516,7 +518,7 @@ fun TextEditorViewerScreen(
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Text(
-                    text = "Character Encoding",
+                    text = stringResource(R.string.editor_encoding_title),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     fontSize = 17.sp,
@@ -540,7 +542,7 @@ fun TextEditorViewerScreen(
                                 if (option != selectedEncoding) {
                                     if (isDirty) {
                                         selectedEncoding = option
-                                        onAction(AppAction.ShowToast("Encoding set to ${option.label} for next save"))
+                                        onAction(AppAction.ShowToast(context.getString(R.string.editor_encoding_set_fmt, option.label)))
                                     } else {
                                         scope.launch {
                                             loadContentFromSource(activeFilePath, option)
@@ -587,7 +589,7 @@ fun TextEditorViewerScreen(
             shape = RoundedCornerShape(24.dp),
             title = {
                 Text(
-                    text = "Save As",
+                    text = stringResource(R.string.editor_save_as),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.text
@@ -599,13 +601,13 @@ fun TextEditorViewerScreen(
                         value = newFileName,
                         onValueChange = { newFileName = it },
                         singleLine = true,
-                        label = { Text("File name", fontFamily = LocalAppFont.current) },
+                        label = { Text(stringResource(R.string.file_name), fontFamily = LocalAppFont.current) },
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier.fillMaxWidth()
                     )
 
                     Text(
-                        text = "Destination folder",
+                        text = stringResource(R.string.editor_destination_folder),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.Medium,
@@ -652,7 +654,7 @@ fun TextEditorViewerScreen(
                     ) {
                         Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(modifier = Modifier.width(8.dp))
-                        Text("Pick folder / SD card…", fontFamily = LocalAppFont.current)
+                        Text(stringResource(R.string.editor_pick_folder_sd), fontFamily = LocalAppFont.current)
                     }
                 }
             },
@@ -679,23 +681,23 @@ fun TextEditorViewerScreen(
                                 activeFileName = targetFile.name
                                 savedTextSnapshot = content
                                 totalFileBytes = content.toByteArray(selectedEncoding.charset).size.toLong()
-                                onAction(AppAction.ShowToast("Saved as ${targetFile.name}"))
+                                onAction(AppAction.ShowToast(context.getString(R.string.editor_saved_as_fmt, targetFile.name)))
                                 onFileSaved()
                             } else {
                                 pendingSaveText = content
-                                onAction(AppAction.ShowToast("Cannot write directly — pick destination"))
+                                onAction(AppAction.ShowToast(context.getString(R.string.editor_cannot_write_direct)))
                                 safCreateDocumentLauncher.launch(cleanName)
                             }
                         }
                     },
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink)
                 ) {
-                    Text("Save", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showSaveAsDialog = false }) {
-                    Text("Cancel", fontFamily = LocalAppFont.current, color = colors.muted)
+                    Text(stringResource(R.string.cancel), fontFamily = LocalAppFont.current, color = colors.muted)
                 }
             }
         )
@@ -730,7 +732,7 @@ fun TextEditorViewerScreen(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "Back",
+                    contentDescription = stringResource(R.string.back),
                     tint = colors.text,
                     modifier = Modifier.size(20.dp)
                 )
@@ -757,7 +759,7 @@ fun TextEditorViewerScreen(
                             color = ExpressiveTokens.OrionAmber.copy(alpha = 0.2f)
                         ) {
                             Text(
-                                text = "Edited",
+                                text = stringResource(R.string.editor_edited),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 10.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -768,7 +770,7 @@ fun TextEditorViewerScreen(
                     }
                 }
                 Text(
-                    text = "${selectedEncoding.label} · ${lineStarts.size} lines · ${formatSize(totalFileBytes)}",
+                    text = stringResource(R.string.editor_meta_fmt, selectedEncoding.label, lineStarts.size, formatSize(totalFileBytes)),
                     fontFamily = LocalAppFont.current,
                     fontSize = 11.5.sp,
                     color = colors.muted,
@@ -789,7 +791,7 @@ fun TextEditorViewerScreen(
             ) {
                 Icon(
                     imageVector = if (colors.isDark) Icons.Filled.DarkMode else Icons.Outlined.DarkMode,
-                    contentDescription = if (colors.isDark) "Switch to Light Mode" else "Switch to Dark Mode",
+                    contentDescription = if (colors.isDark) stringResource(R.string.editor_switch_light) else stringResource(R.string.editor_switch_dark),
                     tint = if (colors.isDark) colors.accent else colors.text,
                     modifier = Modifier.size(19.dp)
                 )
@@ -805,7 +807,7 @@ fun TextEditorViewerScreen(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Search,
-                    contentDescription = "Find in file",
+                    contentDescription = stringResource(R.string.editor_find_in_file),
                     tint = if (showFindBar) colors.accent else colors.text,
                     modifier = Modifier.size(20.dp)
                 )
@@ -835,7 +837,7 @@ fun TextEditorViewerScreen(
                     ) {
                         Icon(
                             imageVector = if (isEditMode) Icons.Outlined.Visibility else Icons.Outlined.Edit,
-                            contentDescription = if (isEditMode) "Switch to View Mode" else "Edit file",
+                            contentDescription = if (isEditMode) stringResource(R.string.editor_switch_view_mode) else stringResource(R.string.editor_edit_file),
                             tint = if (isEditMode) colors.ink else colors.text,
                             modifier = Modifier.size(15.dp)
                         )
@@ -865,7 +867,7 @@ fun TextEditorViewerScreen(
                     } else {
                         Icon(
                             imageVector = Icons.Outlined.Save,
-                            contentDescription = "Save",
+                            contentDescription = stringResource(R.string.save),
                             tint = colors.accent,
                             modifier = Modifier.size(21.dp)
                         )
@@ -884,7 +886,7 @@ fun TextEditorViewerScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "More options",
+                        contentDescription = stringResource(R.string.more_options),
                         tint = colors.text,
                         modifier = Modifier.size(20.dp)
                     )
@@ -899,7 +901,7 @@ fun TextEditorViewerScreen(
                     if (!isOversizedTruncated && loadError == null) {
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Outlined.Save, null, tint = colors.text) },
-                            text = { Text("Save", fontFamily = LocalAppFont.current, color = colors.text) },
+                            text = { Text(stringResource(R.string.save), fontFamily = LocalAppFont.current, color = colors.text) },
                             enabled = isDirty && !isSaving,
                             onClick = {
                                 showMoreMenu = false
@@ -908,7 +910,7 @@ fun TextEditorViewerScreen(
                         )
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.Outlined.SaveAs, null, tint = colors.text) },
-                            text = { Text("Save As…", fontFamily = LocalAppFont.current, color = colors.text) },
+                            text = { Text(stringResource(R.string.editor_save_as_ellipsis), fontFamily = LocalAppFont.current, color = colors.text) },
                             onClick = {
                                 showMoreMenu = false
                                 showSaveAsDialog = true
@@ -947,7 +949,7 @@ fun TextEditorViewerScreen(
                         leadingIcon = { Icon(Icons.Outlined.Translate, null, tint = colors.text) },
                         text = {
                             Text(
-                                "Encoding (${selectedEncoding.label})",
+                                stringResource(R.string.editor_encoding_fmt, selectedEncoding.label),
                                 fontFamily = LocalAppFont.current,
                                 color = colors.text
                             )
@@ -959,7 +961,7 @@ fun TextEditorViewerScreen(
                     )
                     DropdownMenuItem(
                         leadingIcon = { Icon(Icons.Outlined.FormatSize, null, tint = colors.text) },
-                        text = { Text("Font size: ${fontSizeSp.toInt()}sp", fontFamily = LocalAppFont.current, color = colors.text) },
+                        text = { Text(stringResource(R.string.editor_font_size_fmt, fontSizeSp.toInt()), fontFamily = LocalAppFont.current, color = colors.text) },
                         trailingIcon = {
                             Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                                 IconButton(
@@ -981,7 +983,7 @@ fun TextEditorViewerScreen(
                     if (!activeFilePath.startsWith("content://") && !isRemoteUnsaveable) {
                         DropdownMenuItem(
                             leadingIcon = { Icon(Icons.AutoMirrored.Outlined.OpenInNew, null, tint = colors.text) },
-                            text = { Text("Open with external app", fontFamily = LocalAppFont.current, color = colors.text) },
+                            text = { Text(stringResource(R.string.editor_open_external), fontFamily = LocalAppFont.current, color = colors.text) },
                             onClick = {
                                 showMoreMenu = false
                                 openFileInExternalApp(context, fileItem.copy(path = activeFilePath, name = activeFileName), getMimeTypeForFile(activeFileName))
@@ -1038,7 +1040,7 @@ fun TextEditorViewerScreen(
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (findQuery.isEmpty()) {
                                     Text(
-                                        "Find in file…",
+                                        stringResource(R.string.editor_find_in_file_hint),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 14.sp,
                                         color = colors.muted
@@ -1121,14 +1123,14 @@ fun TextEditorViewerScreen(
             SafetyWarningBanner(
                 icon = Icons.Outlined.WarningAmber,
                 tint = ExpressiveTokens.OrionAmber,
-                message = "Large file (${formatSize(totalFileBytes)}). Showing first 2 MB in read-only mode to keep the UI smooth.",
+                message = stringResource(R.string.editor_large_file_readonly_fmt, formatSize(totalFileBytes)),
                 onDismiss = null
             )
         } else if (totalFileBytes >= SOFT_LARGE_FILE_BYTES && !largeFileBannerDismissed) {
             SafetyWarningBanner(
                 icon = Icons.Outlined.Info,
                 tint = ExpressiveTokens.OrionBlue,
-                message = "Large file (${formatSize(totalFileBytes)}). Disabling word wrap may improve scrolling speed.",
+                message = stringResource(R.string.editor_large_file_wrap_fmt, formatSize(totalFileBytes)),
                 onDismiss = { largeFileBannerDismissed = true }
             )
         }
@@ -1137,7 +1139,7 @@ fun TextEditorViewerScreen(
             SafetyWarningBanner(
                 icon = Icons.Outlined.CodeOff,
                 tint = ExpressiveTokens.OrionRose,
-                message = "This file appears to contain binary data. Viewing as ${selectedEncoding.label}.",
+                message = stringResource(R.string.editor_binary_warning_fmt, selectedEncoding.label),
                 onDismiss = { binaryWarningDismissed = true }
             )
         }
@@ -1289,7 +1291,7 @@ fun TextEditorViewerScreen(
                                     decorationBox = { innerTextField ->
                                         if (editorValue.text.isEmpty()) {
                                             Text(
-                                                text = "Empty file — tap to type…",
+                                                text = stringResource(R.string.editor_empty_placeholder),
                                                 style = codeTextStyle.copy(color = colors.muted)
                                             )
                                         }
@@ -1339,7 +1341,7 @@ fun TextEditorViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Undo,
-                                contentDescription = "Undo",
+                                contentDescription = stringResource(R.string.undo),
                                 tint = if (undoStack.isNotEmpty()) colors.text else colors.muted.copy(alpha = 0.4f),
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1351,7 +1353,7 @@ fun TextEditorViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Redo,
-                                contentDescription = "Redo",
+                                contentDescription = stringResource(R.string.redo),
                                 tint = if (redoStack.isNotEmpty()) colors.text else colors.muted.copy(alpha = 0.4f),
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1365,7 +1367,7 @@ fun TextEditorViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.WrapText,
-                                contentDescription = "Toggle Word Wrap",
+                                contentDescription = stringResource(R.string.editor_toggle_word_wrap),
                                 tint = if (wrapText) colors.accent else colors.muted,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1379,7 +1381,7 @@ fun TextEditorViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Outlined.FormatListNumbered,
-                                contentDescription = "Toggle Line Numbers",
+                                contentDescription = stringResource(R.string.editor_toggle_line_numbers),
                                 tint = if (showLineNumbers) colors.accent else colors.muted,
                                 modifier = Modifier.size(20.dp)
                             )
@@ -1394,7 +1396,7 @@ fun TextEditorViewerScreen(
                             },
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
                         ) {
-                            Text("Save As", fontFamily = LocalAppFont.current, fontSize = 13.sp, color = colors.text)
+                            Text(stringResource(R.string.editor_save_as), fontFamily = LocalAppFont.current, fontSize = 13.sp, color = colors.text)
                         }
                         Button(
                             enabled = isDirty && !isSaving,

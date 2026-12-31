@@ -133,7 +133,7 @@ fun ExpressiveDrawerContent(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Close drawer",
+                        contentDescription = stringResource(R.string.drawer_close),
                         tint = colors.text,
                         modifier = Modifier.size(19.dp)
                     )
@@ -183,7 +183,7 @@ fun ExpressiveDrawerContent(
                                 color = brandFg
                             )
                             Text(
-                                text = "Every file, in flow.",
+                                text = stringResource(R.string.drawer_tagline),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 12.5.sp,
                                 color = brandFg.copy(alpha = 0.8f)
@@ -200,7 +200,7 @@ fun ExpressiveDrawerContent(
                             .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
                         Text(
-                            text = "$freeText of $totalText internal",
+                            text = stringResource(R.string.drawer_internal_storage_fmt, freeText, totalText),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.5.sp,
                             fontWeight = FontWeight.SemiBold,

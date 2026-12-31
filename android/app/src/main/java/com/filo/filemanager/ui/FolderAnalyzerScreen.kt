@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.os.Environment
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -97,11 +100,11 @@ fun FolderAnalyzerScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = navigateUp) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.text)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "Space Analyzer",
+                    text = stringResource(R.string.analyzer_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalAppFont.current,
@@ -116,7 +119,7 @@ fun FolderAnalyzerScreen(
                 )
             }
             IconButton(onClick = { refreshTick++ }) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Rescan", tint = colors.text)
+                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.analyzer_rescan), tint = colors.text)
             }
         }
 
@@ -124,7 +127,7 @@ fun FolderAnalyzerScreen(
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     ExpressiveCircularLoader(size = 40.dp, color = colors.accent)
-                    Text("Calculating folder sizes…", fontSize = 13.sp, color = colors.muted)
+                    Text(stringResource(R.string.analyzer_calculating), fontSize = 13.sp, color = colors.muted)
                 }
             }
         } else {
@@ -147,7 +150,7 @@ fun FolderAnalyzerScreen(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = "Total in folder",
+                            text = stringResource(R.string.analyzer_total_in_folder),
                             fontSize = 12.sp,
                             color = colors.muted
                         )
@@ -229,7 +232,7 @@ fun FolderAnalyzerScreen(
                                 )
                                 if (entry.isDirectory) {
                                     Text(
-                                        text = "${entry.fileCount} files",
+                                        text = stringResource(R.string.analyzer_files_count_fmt, entry.fileCount),
                                         fontSize = 11.sp,
                                         color = colors.muted
                                     )

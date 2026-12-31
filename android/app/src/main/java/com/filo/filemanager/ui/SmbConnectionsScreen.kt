@@ -84,7 +84,7 @@ fun SmbConnectionsDialog(
 
                 OrionSheetTitle(
                     title = stringResource(R.string.smb_connections_title),
-                    subtitle = "${state.savedConnections.size} saved connections",
+                    subtitle = stringResource(R.string.cloud_saved_connections_fmt, state.savedConnections.size),
                     icon = Icons.Outlined.Dns,
                     accent = ExpressiveColors.OrionBlue
                 )

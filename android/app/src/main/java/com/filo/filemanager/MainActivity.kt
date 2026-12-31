@@ -121,7 +121,7 @@ class MainActivity : FragmentActivity() {
                     ) {
                         androidx.compose.material3.AlertDialog(
                             onDismissRequest = {},
-                            title = { androidx.compose.material3.Text("App Crashed!") },
+                            title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.crash_title)) },
                             text = { 
                                 androidx.compose.foundation.lazy.LazyColumn { 
                                     item { androidx.compose.material3.Text(text, style = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)) } 
@@ -130,15 +130,15 @@ class MainActivity : FragmentActivity() {
                             confirmButton = {
                                 androidx.compose.material3.TextButton(onClick = {
                                     val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
-                                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Crash Log", text))
+                                    clipboard?.setPrimaryClip(android.content.ClipData.newPlainText(getString(R.string.crash_log_label), text))
                                     android.widget.Toast.makeText(this@MainActivity, "Crash log copied to clipboard", android.widget.Toast.LENGTH_SHORT).show()
                                 }) {
-                                    androidx.compose.material3.Text("Copy Log")
+                                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.crash_copy_log))
                                 }
                             },
                             dismissButton = {
                                 androidx.compose.material3.TextButton(onClick = { finish() }) {
-                                    androidx.compose.material3.Text("Close")
+                                    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.close))
                                 }
                             }
                         )

@@ -79,7 +79,7 @@ fun BatchRenameDialog(
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
                 Text(
-                    text = "Batch rename",
+                    text = stringResource(R.string.batch_rename_title),
                     fontFamily = LocalAppFont.current,
                     fontSize = 20.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -88,7 +88,7 @@ fun BatchRenameDialog(
 
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Live preview",
+                        text = stringResource(R.string.settings_live_preview),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -146,7 +146,7 @@ fun BatchRenameDialog(
                     }
                     if (selectedFileNames.size > 4) {
                         Text(
-                            text = "+${selectedFileNames.size - 4} more files",
+                            text = stringResource(R.string.batch_rename_more_fmt, selectedFileNames.size - 4),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.5.sp,
                             color = colors.muted,
@@ -258,7 +258,7 @@ fun BatchRenameDialog(
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     Text(
-                        text = "${selectedFileNames.size} selected",
+                        text = stringResource(R.string.batch_rename_selected_fmt, selectedFileNames.size),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted

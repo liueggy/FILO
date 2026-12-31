@@ -210,7 +210,7 @@ fun SaveToFiloSheet(
                     .padding(horizontal = 24.dp)
             ) {
                 Text(
-                    text = "SAVE DESTINATION",
+                    text = stringResource(R.string.save_destination_header),
                     fontFamily = LocalAppFont.current,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
@@ -262,7 +262,7 @@ fun SaveToFiloSheet(
                     }
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
-                        text = "Change",
+                        text = stringResource(R.string.change),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.5.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -293,7 +293,7 @@ fun SaveToFiloSheet(
 
                     OrionChoicePill(
                         selected = false,
-                        label = "Browse…",
+                        label = stringResource(R.string.browse_ellipsis),
                         icon = Icons.Outlined.FolderOpen,
                         onClick = {
                             haptics.tap()
@@ -365,7 +365,7 @@ fun SaveToFiloSheet(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "Save Here",
+                            text = stringResource(R.string.save_here_cap),
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = LocalAppFont.current

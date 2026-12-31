@@ -360,7 +360,7 @@ fun ExpressiveBrowseScreen(
                     )
                     Icon(
                         imageVector = Icons.Default.ArrowDropDown,
-                        contentDescription = "Switch storage",
+                        contentDescription = stringResource(R.string.browse_switch_storage),
                         tint = colors.muted,
                         modifier = Modifier.size(18.dp)
                     )
@@ -432,7 +432,7 @@ fun ExpressiveBrowseScreen(
                     }
 
                     Text(
-                        text = "${state.files.size} items",
+                        text = stringResource(R.string.browse_items_count_fmt, state.files.size),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted
@@ -496,7 +496,7 @@ fun ExpressiveBrowseScreen(
 
                 OrionFilterIconButton(
                     icon = if (state.isListMode) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
-                    contentDescription = "Toggle view",
+                    contentDescription = stringResource(R.string.toggle_view),
                     onClick = { onAction(AppAction.ToggleViewMode) }
                 )
             }
@@ -1287,7 +1287,7 @@ private fun ConnectCloudPromptContent(
         item(key = "cloud_providers_title") {
             OrionSectionHeader(
                 title = stringResource(R.string.cloud_network_drives),
-                subtitle = "Swipe to switch connected drives once linked",
+                subtitle = stringResource(R.string.browse_swipe_drives_hint),
                 modifier = Modifier.padding(horizontal = 0.dp)
             )
         }
@@ -1428,7 +1428,7 @@ internal fun BrowseListRow(
         }
 
         IconButton(onClick = onMenuClick, modifier = Modifier.size(34.dp)) {
-            Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = colors.muted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu), tint = colors.muted, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -1499,7 +1499,7 @@ internal fun BrowseGridCard(
         ) {
             Icon(
                 Icons.Default.MoreVert,
-                contentDescription = "Menu",
+                contentDescription = stringResource(R.string.menu),
                 tint = colors.muted,
                 modifier = Modifier.size(if (columns >= 4) 14.dp else 16.dp)
             )
@@ -1630,7 +1630,7 @@ internal fun SortBottomSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Custom sort active for \"$folderLabel\"",
+                                text = stringResource(R.string.browse_custom_sort_active_fmt, folderLabel),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 12.sp,
                                 fontWeight = FontWeight.Medium,
@@ -1645,7 +1645,7 @@ internal fun SortBottomSheet(
                             modifier = Modifier.height(28.dp)
                         ) {
                             Text(
-                                text = "Reset folder override",
+                                text = stringResource(R.string.browse_reset_folder_override),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -1749,7 +1749,7 @@ internal fun SortBottomSheet(
                 // Preference Scope Selector
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = "APPLY PREFERENCE TO",
+                        text = stringResource(R.string.browse_apply_preference_to),
                         fontFamily = LocalAppFont.current,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1829,7 +1829,7 @@ internal fun SortBottomSheet(
                         .height(48.dp)
                 ) {
                     Text(
-                        text = "Apply Sort",
+                        text = stringResource(R.string.browse_apply_sort),
                         fontFamily = LocalAppFont.current,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold

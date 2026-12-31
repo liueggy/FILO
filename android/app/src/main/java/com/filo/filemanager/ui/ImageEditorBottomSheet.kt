@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
@@ -114,7 +117,7 @@ fun ImageEditorBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    "Edit Image",
+                    stringResource(R.string.img_edit_title),
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = LocalAppFont.current,
@@ -135,7 +138,7 @@ fun ImageEditorBottomSheet(
                 if (bmp != null) {
                     Image(
                         bitmap = bmp.asImageBitmap(),
-                        contentDescription = "Preview",
+                        contentDescription = stringResource(R.string.preview),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.fillMaxSize().padding(8.dp)
                     )
@@ -160,7 +163,7 @@ fun ImageEditorBottomSheet(
                 }
             }
 
-            Text("Crop Aspect", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.muted)
+            Text(stringResource(R.string.img_crop_aspect), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.muted)
             Row(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -182,7 +185,7 @@ fun ImageEditorBottomSheet(
                 }
             }
 
-            Text("Format", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.muted)
+            Text(stringResource(R.string.format), fontSize = 12.sp, fontWeight = FontWeight.Medium, color = colors.muted)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ImageOutputFormat.entries.forEach { fmt ->
                     val sel = outputFormat == fmt
@@ -203,7 +206,7 @@ fun ImageEditorBottomSheet(
 
             if (outputFormat != ImageOutputFormat.PNG) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text("Compression quality", fontSize = 12.sp, color = colors.muted)
+                    Text(stringResource(R.string.img_compression_quality), fontSize = 12.sp, color = colors.muted)
                     Text("${quality.roundToInt()}%", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
                 }
                 Slider(value = quality, onValueChange = { quality = it }, valueRange = 20f..100f)
@@ -252,7 +255,7 @@ fun ImageEditorBottomSheet(
                     }
                 }
             ) {
-                Text("Save edited copy")
+                Text(stringResource(R.string.img_save_edited_copy))
             }
             Spacer(modifier = Modifier.height(10.dp))
         }

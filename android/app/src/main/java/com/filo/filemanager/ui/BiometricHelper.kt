@@ -1,5 +1,7 @@
 package com.filo.filemanager.ui
 
+import com.filo.filemanager.R
+
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
@@ -110,7 +112,7 @@ fun launchBiometricPrompt(
                     BiometricManager.Authenticators.BIOMETRIC_STRONG or
                         BiometricManager.Authenticators.BIOMETRIC_WEAK
                 )
-                .setNegativeButtonText("Use Password")
+                .setNegativeButtonText(activity.getString(R.string.biometric_use_password))
         }
 
         prompt.authenticate(builder.build())

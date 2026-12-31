@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -77,7 +80,7 @@ import java.util.Locale
 
 private enum class AppFilterTab(val label: String) {
     USER("User"),
-    SYSTEM("System"),
+    SYSTEM(stringResource(R.string.apps_system_badge)),
     ALL("All")
 }
 
@@ -244,7 +247,7 @@ fun InstalledAppsScreen(
 
     Column(modifier = modifier.fillMaxSize()) {
         OrionTopBar(
-            title = "Installed apps",
+            title = stringResource(R.string.cat_installed_apps),
             subtitle = if (state.installedAppsLoading && state.installedApps.isEmpty()) {
                 "Scanning packages…"
             } else {
@@ -254,7 +257,7 @@ fun InstalledAppsScreen(
             actions = {
                 OrionFilterIconButton(
                     icon = Icons.Outlined.Search,
-                    contentDescription = "Search apps",
+                    contentDescription = stringResource(R.string.apps_search),
                     selected = searchOpen || searchQuery.isNotEmpty(),
                     onClick = {
                         searchOpen = !searchOpen
@@ -264,7 +267,7 @@ fun InstalledAppsScreen(
                 Box {
                     OrionFilterIconButton(
                         icon = Icons.AutoMirrored.Outlined.Sort,
-                        contentDescription = "Sort apps",
+                        contentDescription = stringResource(R.string.apps_sort),
                         selected = sortOption != AppSortOption.NAME,
                         onClick = { showSortMenu = true }
                     )
@@ -279,7 +282,7 @@ fun InstalledAppsScreen(
                             DropdownMenuItem(
                                 text = {
                                     Text(
-                                        text = "Sort by ${opt.label}",
+                                        text = stringResource(R.string.apps_sort_by_fmt, opt.label),
                                         fontFamily = LocalAppFont.current,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                                         color = if (selected) colors.accent else colors.text
@@ -336,7 +339,7 @@ fun InstalledAppsScreen(
                         Box(contentAlignment = Alignment.CenterStart) {
                             if (searchQuery.isEmpty()) {
                                 Text(
-                                    "Search by app or package name…",
+                                    stringResource(R.string.apps_search_hint),
                                     fontFamily = LocalAppFont.current,
                                     fontSize = 14.sp,
                                     color = colors.muted
@@ -369,19 +372,19 @@ fun InstalledAppsScreen(
         ) {
             OrionChoicePill(
                 selected = filterTab == AppFilterTab.USER,
-                label = "User ($userCount)",
+                label = stringResource(R.string.apps_user_count_fmt, userCount),
                 icon = Icons.Outlined.Apps,
                 onClick = { filterTab = AppFilterTab.USER }
             )
             OrionChoicePill(
                 selected = filterTab == AppFilterTab.SYSTEM,
-                label = "System ($systemCount)",
+                label = stringResource(R.string.apps_system_count_fmt, systemCount),
                 icon = Icons.Outlined.Android,
                 onClick = { filterTab = AppFilterTab.SYSTEM }
             )
             OrionChoicePill(
                 selected = filterTab == AppFilterTab.ALL,
-                label = "All (${state.installedApps.size})",
+                label = stringResource(R.string.apps_all_count_fmt, state.installedApps.size),
                 onClick = { filterTab = AppFilterTab.ALL }
             )
         }
@@ -494,7 +497,7 @@ fun InstalledAppsScreen(
             },
             onCopyPackage = {
                 val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                cm.setPrimaryClip(ClipData.newPlainText("Package Name", selectedApp.packageName))
+                cm.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.apps_package_name), selectedApp.packageName))
                 onAction(AppAction.ShowToast("Copied ${selectedApp.packageName}"))
             }
         )
@@ -524,7 +527,7 @@ fun InstalledAppsScreen(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Backup ${backupOptionApp.appName}",
+                    text = stringResource(R.string.apps_backup_title_fmt, backupOptionApp.appName),
                     fontFamily = LocalAppFont.current,
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -532,7 +535,7 @@ fun InstalledAppsScreen(
                     modifier = Modifier.padding(horizontal = 4.dp)
                 )
                 Text(
-                    text = "Export $extLabel · ${formatSize(backupOptionApp.apkSizeBytes)}",
+                    text = stringResource(R.string.apps_export_size_fmt, extLabel, formatSize(backupOptionApp.apkSizeBytes)),
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.5.sp,
                     color = colors.muted,
@@ -541,8 +544,8 @@ fun InstalledAppsScreen(
 
                 SheetActionTile(
                     icon = Icons.Outlined.DownloadDone,
-                    title = "Save to Downloads/FILO Backups",
-                    subtitle = "Quick local APK backup",
+                    title = stringResource(R.string.apps_save_filo_backups),
+                    subtitle = stringResource(R.string.apps_quick_local_backup),
                     shape = orionSegmentedShape(0, 3),
                     accent = ExpressiveTokens.OrionGreen,
                     onClick = {
@@ -552,8 +555,8 @@ fun InstalledAppsScreen(
                 )
                 SheetActionTile(
                     icon = Icons.Outlined.FolderOpen,
-                    title = "Choose local folder",
-                    subtitle = "Browse internal storage folders",
+                    title = stringResource(R.string.apps_choose_local_folder),
+                    subtitle = stringResource(R.string.apps_browse_internal_folders),
                     shape = orionSegmentedShape(1, 3),
                     accent = ExpressiveTokens.OrionBlue,
                     onClick = {
@@ -563,8 +566,8 @@ fun InstalledAppsScreen(
                 )
                 SheetActionTile(
                     icon = Icons.Outlined.SdCard,
-                    title = "Choose via System Picker (SAF / SD Card)",
-                    subtitle = "Pick any storage root or external SD card",
+                    title = stringResource(R.string.choose_via_saf_picker),
+                    subtitle = stringResource(R.string.apps_pick_any_storage),
                     shape = orionSegmentedShape(2, 3),
                     accent = ExpressiveTokens.OrionAmber,
                     onClick = {
@@ -586,7 +589,7 @@ fun InstalledAppsScreen(
                 appPendingFolderBackup = null
                 onAction(AppAction.BackupInstalledApp(folderPickApp, chosenDir))
             },
-            confirmLabel = "Backup here"
+            confirmLabel = stringResource(R.string.apps_backup_here)
         )
     }
 }
@@ -698,7 +701,7 @@ private fun InstalledAppRow(
                         border = BorderStroke(0.5.dp, colors.line.copy(alpha = colors.lineAlpha))
                     ) {
                         Text(
-                            text = "System",
+                            text = stringResource(R.string.apps_system_badge),
                             fontFamily = LocalAppFont.current,
                             fontSize = 10.sp,
                             color = colors.muted,
@@ -736,7 +739,7 @@ private fun InstalledAppRow(
                     .padding(horizontal = 11.dp, vertical = 6.dp)
             ) {
                 Text(
-                    text = "Open",
+                    text = stringResource(R.string.open),
                     fontFamily = LocalAppFont.current,
                     fontSize = 11.5.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -751,7 +754,7 @@ private fun InstalledAppRow(
         ) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "App actions",
+                contentDescription = stringResource(R.string.apps_actions),
                 tint = colors.muted,
                 modifier = Modifier.size(18.dp)
             )
@@ -822,7 +825,7 @@ private fun InstalledAppActionsSheet(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "v${app.versionName} (${app.versionCode}) · ${formatSize(app.apkSizeBytes)} · Updated $updatedStr",
+                        text = stringResource(R.string.apps_updated_meta_fmt, app.versionName, app.versionCode, formatSize(app.apkSizeBytes), updatedStr),
                         fontFamily = LocalAppFont.current,
                         fontSize = 11.5.sp,
                         color = colors.muted.copy(alpha = 0.85f),
@@ -837,7 +840,7 @@ private fun InstalledAppActionsSheet(
             // Quick horizontal action row
             val actions = buildList {
                 if (app.isLaunchable) {
-                    add(Triple("Open", Icons.AutoMirrored.Outlined.OpenInNew, onOpen))
+                    add(Triple(stringResource(R.string.open), Icons.AutoMirrored.Outlined.OpenInNew, onOpen))
                 }
                 add(Triple("App Info", Icons.Outlined.Info, onAppInfo))
                 add(Triple("Backup", Icons.Outlined.SaveAlt, onBackup))

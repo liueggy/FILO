@@ -81,14 +81,14 @@ fun CleanerScreen(
                 val freeGb = data.freeStorageBytes.toFloat() / (1024f * 1024f * 1024f)
                 Column(modifier = Modifier.fillMaxSize()) {
                     OrionTopBar(
-                        title = "Storage & Cleaner",
-                        subtitle = "%.1f GB available on device".format(freeGb),
+                        title = stringResource(R.string.settings_storage_cleaner),
+                        subtitle = stringResource(R.string.cleaner_available_fmt, freeGb),
                         onBack = { onAction(AppAction.SetCleanerScreenVisible(false)) },
                         actions = {
                             IconButton(onClick = { haptics.tap(); showPowerTools = true }) {
                                 Icon(
                                     imageVector = Icons.Outlined.Handyman,
-                                    contentDescription = "Power Tools",
+                                    contentDescription = stringResource(R.string.cleaner_power_tools),
                                     tint = colors.text
                                 )
                             }
@@ -179,8 +179,8 @@ fun CleanerScreen(
         } else if (state.cleanerLoading) {
             Column(modifier = Modifier.fillMaxSize()) {
                 OrionTopBar(
-                    title = "Storage & Cleaner",
-                    subtitle = "Analyzing storage usage…",
+                    title = stringResource(R.string.settings_storage_cleaner),
+                    subtitle = stringResource(R.string.cleaner_analyzing),
                     onBack = { onAction(AppAction.SetCleanerScreenVisible(false)) },
                     actions = {
                         OrionSettingsAndTrashActions(
@@ -198,7 +198,7 @@ fun CleanerScreen(
         } else {
             Column(modifier = Modifier.fillMaxSize()) {
                 OrionTopBar(
-                    title = "Storage & Cleaner",
+                    title = stringResource(R.string.settings_storage_cleaner),
                     onBack = { onAction(AppAction.SetCleanerScreenVisible(false)) },
                     actions = {
                         OrionSettingsAndTrashActions(
@@ -213,7 +213,7 @@ fun CleanerScreen(
                 )
                 OrionEmptyState(
                     icon = Icons.Outlined.CleaningServices,
-                    title = "Storage summary unavailable",
+                    title = stringResource(R.string.cleaner_summary_unavailable),
                     body = "Tap refresh to scan device folders and file categories.",
                     accent = ExpressiveColors.OrionAmber,
                     actionLabel = "Scan storage",
@@ -240,7 +240,7 @@ fun CleanerScreen(
                     ) {
                         ExpressiveCircularLoader(size = 24.dp, strokeWidth = 3.dp, color = colors.accent)
                         Text(
-                            text = "Refreshing storage…",
+                            text = stringResource(R.string.cleaner_refreshing),
                             fontFamily = LocalAppFont.current,
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Medium,
@@ -324,7 +324,7 @@ private fun OrionStorageOverview(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "INTERNAL STORAGE",
+                            text = stringResource(R.string.cleaner_internal_storage),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.Bold,
@@ -338,7 +338,7 @@ private fun OrionStorageOverview(
                                 .padding(horizontal = 10.dp, vertical = 4.dp)
                         ) {
                             Text(
-                                text = "$freePercent% free",
+                                text = stringResource(R.string.cleaner_percent_free_fmt, freePercent),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 11.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -359,7 +359,7 @@ private fun OrionStorageOverview(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
-                            text = "used of %.1f GB".format(totalGb),
+                            text = stringResource(R.string.cleaner_used_of_gb_fmt, totalGb),
                             fontFamily = LocalAppFont.current,
                             fontSize = 14.sp,
                             color = colors.muted,
@@ -450,9 +450,9 @@ private fun OrionStorageOverview(
         // System Storage Manage Banner Strip
         item(key = "manage_strip") {
             OrionBannerStrip(
-                title = "%.1f GB free".format(freeGb),
-                subtitle = "Open Android system storage manager",
-                buttonLabel = "Manage",
+                title = stringResource(R.string.cleaner_gb_free_fmt, freeGb),
+                subtitle = stringResource(R.string.cleaner_open_system_storage),
+                buttonLabel = stringResource(R.string.cleaner_manage),
                 leadingContent = {
                     OrionTonalIcon(
                         icon = Icons.Outlined.SdCard,
@@ -467,8 +467,8 @@ private fun OrionStorageOverview(
         // Storage Breakdown Header
         item(key = "breakdown_header") {
             OrionSectionHeader(
-                title = "Storage breakdown",
-                subtitle = "Tap any category to inspect and reclaim space"
+                title = stringResource(R.string.cleaner_breakdown_title),
+                subtitle = stringResource(R.string.cleaner_breakdown_sub)
             )
         }
 
@@ -716,7 +716,7 @@ fun CategoryDetailView(
                     if (isSelected) {
                         Icon(
                             imageVector = Icons.Filled.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(R.string.settings_selected),
                             tint = colors.ink,
                             modifier = Modifier.size(14.dp)
                         )

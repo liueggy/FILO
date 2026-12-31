@@ -214,7 +214,7 @@ fun SpreadsheetViewerScreen(
                     ) {
                         ExpressiveCircularLoader(size = 44.dp, strokeWidth = 4.dp, color = colors.accent)
                         Text(
-                            text = "Loading spreadsheet…",
+                            text = stringResource(R.string.sheet_loading),
                             fontFamily = LocalAppFont.current,
                             fontSize = 13.sp,
                             color = colors.muted
@@ -285,7 +285,7 @@ fun SpreadsheetViewerScreen(
                                 singleLine = true,
                                 placeholder = {
                                     Text(
-                                        "Find in ${currentSheet.name}…",
+                                        stringResource(R.string.sheet_find_in_fmt, currentSheet.name),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 13.sp
                                     )
@@ -315,7 +315,7 @@ fun SpreadsheetViewerScreen(
                                     },
                                     modifier = Modifier.size(34.dp)
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = "Previous match")
+                                    Icon(Icons.Default.KeyboardArrowUp, contentDescription = stringResource(R.string.doc_prev_match))
                                 }
                                 IconButton(
                                     onClick = {
@@ -328,7 +328,7 @@ fun SpreadsheetViewerScreen(
                                     },
                                     modifier = Modifier.size(34.dp)
                                 ) {
-                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = "Next match")
+                                    Icon(Icons.Default.KeyboardArrowDown, contentDescription = stringResource(R.string.doc_next_match))
                                 }
                             }
                         }
@@ -415,12 +415,12 @@ fun SpreadsheetViewerScreen(
                                         onClick = {
                                             haptics.tap()
                                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            cm.setPrimaryClip(ClipData.newPlainText("Cell value", selData!!.value))
+                                            cm.setPrimaryClip(ClipData.newPlainText(stringResource(R.string.sheet_cell_value), selData!!.value))
                                             onAction(AppAction.ShowToast("Cell copied"))
                                         },
                                         modifier = Modifier.size(32.dp)
                                     ) {
-                                        Icon(Icons.Outlined.ContentCopy, contentDescription = "Copy cell", tint = colors.text, modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.sheet_copy_cell), tint = colors.text, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -435,7 +435,7 @@ fun SpreadsheetViewerScreen(
                                 .padding(horizontal = 12.dp, vertical = 5.dp)
                         ) {
                             Text(
-                                text = "Showing first ${currentSheet.rowCount} rows for smooth performance",
+                                text = stringResource(R.string.sheet_first_rows_fmt, currentSheet.rowCount),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 11.5.sp,
                                 color = colors.accent
@@ -712,7 +712,7 @@ private fun SpreadsheetTopBar(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                text = "${sheet.name} · ${sheet.rowCount} rows × ${sheet.colCount} cols · ${(textScale * 100).toInt()}%",
+                text = stringResource(R.string.sheet_meta_fmt, sheet.name, sheet.rowCount, sheet.colCount, (textScale * 100).toInt()),
                 fontSize = 11.5.sp,
                 fontFamily = LocalAppFont.current,
                 color = colors.muted,
@@ -732,7 +732,7 @@ private fun SpreadsheetTopBar(
         IconButton(onClick = onCycleZoom) {
             Icon(
                 imageVector = Icons.Outlined.FormatSize,
-                contentDescription = "Cycle text size",
+                contentDescription = stringResource(R.string.sheet_cycle_text_size),
                 tint = if (textScale != 1.0f) colors.accent else colors.text
             )
         }
@@ -740,7 +740,7 @@ private fun SpreadsheetTopBar(
         IconButton(onClick = onToggleSearch) {
             Icon(
                 imageVector = if (searchOpen) Icons.Default.Close else Icons.Outlined.Search,
-                contentDescription = "Search sheet",
+                contentDescription = stringResource(R.string.sheet_search_sheet),
                 tint = if (searchOpen) colors.accent else colors.text
             )
         }
@@ -818,7 +818,7 @@ private fun SpreadsheetBottomSheet(
             ) {
                 SheetActionPill(
                     icon = Icons.Outlined.Share,
-                    label = "Share",
+                    label = stringResource(R.string.share),
                     onClick = {
                         runCatching {
                             val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", File(fileItem.path))
@@ -833,7 +833,7 @@ private fun SpreadsheetBottomSheet(
                 )
                 SheetActionPill(
                     icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                    label = "Open With",
+                    label = stringResource(R.string.open_with),
                     onClick = {
                         openFileInExternalApp(context, fileItem, getMimeTypeForFile(fileItem.name)) { msg ->
                             onAction(AppAction.ShowToast(msg))
@@ -849,7 +849,7 @@ private fun SpreadsheetBottomSheet(
                 )
                 SheetActionPill(
                     icon = Icons.Outlined.ContentCopy,
-                    label = "Copy Path",
+                    label = stringResource(R.string.doc_copy_path),
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         cm.setPrimaryClip(ClipData.newPlainText("File Path", fileItem.path))
@@ -894,7 +894,7 @@ private fun SpreadsheetBottomSheet(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "${fileItem.size} · $ext · $sheetCount sheet(s) · ${sheet.rowCount} rows × ${sheet.colCount} cols",
+                    text = stringResource(R.string.sheet_details_fmt, fileItem.size, ext, sheetCount, sheet.rowCount, sheet.colCount),
                     fontSize = 12.sp,
                     fontFamily = LocalAppFont.current,
                     color = colors.muted
@@ -907,7 +907,7 @@ private fun SpreadsheetBottomSheet(
                         .padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text("Location", fontSize = 11.5.sp, color = colors.muted, fontFamily = LocalAppFont.current)
+                    Text(stringResource(R.string.location), fontSize = 11.5.sp, color = colors.muted, fontFamily = LocalAppFont.current)
                     Text(fileItem.path, fontSize = 12.5.sp, color = colors.text, fontFamily = LocalAppFont.current)
                 }
             }
@@ -1000,7 +1000,7 @@ private fun SpreadsheetErrorView(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Couldn't open spreadsheet",
+                text = stringResource(R.string.sheet_cant_open),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = LocalAppFont.current,
@@ -1027,7 +1027,7 @@ private fun SpreadsheetErrorView(
             ) {
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text("Open in External App", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.doc_open_external_app), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
             }
         }
     }

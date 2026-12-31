@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.dualpane
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -351,7 +354,7 @@ fun DualPaneFileManagerScreen(
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
-                    "Move \"${drop.file.name}\"?",
+                    stringResource(R.string.dual_move_title_fmt, drop.file.name),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.text
@@ -359,7 +362,7 @@ fun DualPaneFileManagerScreen(
             },
             text = {
                 Text(
-                    "Copy keeps the original in place. Move removes it from the source.",
+                    stringResource(R.string.dual_move_desc),
                     fontFamily = LocalAppFont.current,
                     color = colors.muted
                 )
@@ -372,12 +375,12 @@ fun DualPaneFileManagerScreen(
                     },
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink)
-                ) { Text("Move", fontWeight = FontWeight.SemiBold) }
+                ) { Text(stringResource(R.string.move), fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = { pendingDrop = null }) {
-                        Text("Cancel", color = colors.muted)
+                        Text(stringResource(R.string.cancel), color = colors.muted)
                     }
                     OutlinedButton(
                         onClick = {
@@ -385,7 +388,7 @@ fun DualPaneFileManagerScreen(
                             proceedOrConflict(drop, TransferMode.COPY, destinationFileNames(drop.destSide), onDropFile) { pendingConflict = it }
                         },
                         shape = CircleShape
-                    ) { Text("Copy", color = colors.text) }
+                    ) { Text(stringResource(R.string.copy), color = colors.text) }
                 }
             }
         )
@@ -400,7 +403,7 @@ fun DualPaneFileManagerScreen(
             shape = RoundedCornerShape(28.dp),
             title = {
                 Text(
-                    "\"${drop.file.name}\" already exists",
+                    stringResource(R.string.dual_exists_title_fmt, drop.file.name),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold,
                     color = colors.text
@@ -408,7 +411,7 @@ fun DualPaneFileManagerScreen(
             },
             text = {
                 Text(
-                    "The destination already has a file with this name. What would you like to do?",
+                    stringResource(R.string.dual_exists_desc),
                     fontFamily = LocalAppFont.current,
                     color = colors.muted
                 )
@@ -421,12 +424,12 @@ fun DualPaneFileManagerScreen(
                     },
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink)
-                ) { Text("Overwrite", fontWeight = FontWeight.SemiBold) }
+                ) { Text(stringResource(R.string.overwrite), fontWeight = FontWeight.SemiBold) }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     TextButton(onClick = { pendingConflict = null }) {
-                        Text("Skip", color = colors.muted)
+                        Text(stringResource(R.string.skip), color = colors.muted)
                     }
                     OutlinedButton(
                         onClick = {
@@ -434,7 +437,7 @@ fun DualPaneFileManagerScreen(
                             onDropFile(drop.sourceSide, drop.file, drop.destSide, mode, ConflictResolution.Rename(suggestedName))
                         },
                         shape = CircleShape
-                    ) { Text("Rename", color = colors.text) }
+                    ) { Text(stringResource(R.string.rename), color = colors.text) }
                 }
             }
         )
@@ -494,7 +497,7 @@ private fun FilePane(
                 ) {
                     Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Back",
+                        contentDescription = stringResource(R.string.back),
                         tint = colors.text,
                         modifier = Modifier.size(16.dp)
                     )
@@ -534,7 +537,7 @@ private fun FilePane(
             } else if (files.isEmpty()) {
                 OrionEmptyState(
                     icon = Icons.Outlined.FolderOpen,
-                    title = "Empty folder",
+                    title = stringResource(R.string.empty_folder),
                     accent = ExpressiveTokens.OrionBlue
                 )
             } else {

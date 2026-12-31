@@ -90,7 +90,7 @@ fun SftpFormDialog(
 
             OrionSheetTitle(
                 title = stringResource(R.string.add_sftp_connection_title),
-                subtitle = "Connect via SSH File Transfer Protocol",
+                subtitle = stringResource(R.string.sftp_form_sub),
                 icon = Icons.Outlined.Security,
                 accent = ExpressiveColors.OrionGreen
             )

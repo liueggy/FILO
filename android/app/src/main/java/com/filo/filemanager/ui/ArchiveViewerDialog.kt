@@ -78,7 +78,7 @@ fun ArchiveViewerDialog(
                     )
                     if (!isLoading && errorMessage == null) {
                         Text(
-                            text = "${fileList.size} entries",
+                            text = stringResource(R.string.archive_entries_fmt, fileList.size),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.sp,
                             color = colors.muted
@@ -152,7 +152,7 @@ fun ArchiveViewerDialog(
                 shape = CircleShape,
                 colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink)
             ) {
-                Text("Extract", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.extract), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {

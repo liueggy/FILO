@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -128,7 +131,7 @@ fun PdfToolsBottomSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (tab != PdfToolTab.MENU) {
                         IconButton(onClick = { tab = PdfToolTab.MENU }) {
-                            Icon(Icons.Outlined.ArrowBack, contentDescription = "Back", tint = colors.text)
+                            Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
                         }
                     }
                     Text(
@@ -172,20 +175,20 @@ fun PdfToolsBottomSheet(
 
                 PdfToolTab.SPLIT -> {
                     Text(
-                        text = "Enter 1-based page numbers or ranges (total: $pageCount). Order is preserved so you can also reorder (e.g., 3,1,2).",
+                        text = stringResource(R.string.pdf_tools_reorder_hint_fmt, pageCount),
                         fontSize = 12.5.sp,
                         color = colors.muted
                     )
                     OutlinedTextField(
                         value = pageSpec,
                         onValueChange = { pageSpec = it },
-                        label = { Text("Pages (e.g. 1-3, 5)") },
+                        label = { Text(stringResource(R.string.pdf_tools_pages_hint)) },
                         singleLine = true,
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(onClick = { pageSpec = (pageCount downTo 1).joinToString(",") }) {
-                            Text("Reverse all")
+                            Text(stringResource(R.string.pdf_tools_reverse_all))
                         }
                         Button(
                             enabled = !busy,
@@ -208,7 +211,7 @@ fun PdfToolsBottomSheet(
                                 }
                             }
                         ) {
-                            Text("Save PDF copy")
+                            Text(stringResource(R.string.pdf_tools_save_copy))
                         }
                     }
                 }
@@ -216,7 +219,7 @@ fun PdfToolsBottomSheet(
                 PdfToolTab.ROTATE -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Checkbox(checked = rotateCurrentOnly, onCheckedChange = { rotateCurrentOnly = it })
-                        Text("Only current page (${currentPage + 1})", fontSize = 13.5.sp, color = colors.text)
+                        Text(stringResource(R.string.pdf_tools_only_current_fmt, currentPage + 1), fontSize = 13.5.sp, color = colors.text)
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(90 to "90° CW", 180 to "180°", 270 to "90° CCW").forEach { (deg, label) ->
@@ -269,7 +272,7 @@ fun PdfToolsBottomSheet(
                         }
                         Spacer(modifier = Modifier.weight(1f))
                         TextButton(onClick = { strokes = emptyList(); activeStroke = emptyList() }) {
-                            Text("Clear")
+                            Text(stringResource(R.string.clear))
                         }
                     }
 
@@ -307,7 +310,7 @@ fun PdfToolsBottomSheet(
                     ) {
                         if (strokes.isEmpty() && activeStroke.isEmpty()) {
                             Text(
-                                "Draw signature or markup here",
+                                stringResource(R.string.pdf_tools_draw_hint),
                                 color = Color.Gray,
                                 fontSize = 13.sp,
                                 modifier = Modifier.align(Alignment.Center)
@@ -353,7 +356,7 @@ fun PdfToolsBottomSheet(
                             }
                         }
                     ) {
-                        Text("Save signed PDF copy")
+                        Text(stringResource(R.string.pdf_tools_save_signed))
                     }
                 }
             }

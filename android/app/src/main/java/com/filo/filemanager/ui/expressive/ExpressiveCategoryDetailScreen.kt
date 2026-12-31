@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.SizeTransform
@@ -283,7 +286,7 @@ fun ExpressiveCategoryDetailScreen(
                         val effectiveGroup = activeGroup ?: DocsGroupBy.DATE
                         OrionFilterIconButton(
                             icon = Icons.AutoMirrored.Outlined.Sort,
-                            contentDescription = "Sort and group $categoryTitle",
+                            contentDescription = stringResource(R.string.cat_sort_and_group_fmt, categoryTitle),
                             selected = effectiveSort != DocsSortBy.DATE_DESC || effectiveGroup != DocsGroupBy.DATE,
                             onClick = { showSortGroupSheet = true }
                         )
@@ -503,7 +506,7 @@ fun ExpressiveCategoryDetailScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "Sort: ${effectiveSort.shortLabel}",
+                                            text = stringResource(R.string.cat_sort_fmt, effectiveSort.shortLabel),
                                             fontFamily = LocalAppFont.current,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Medium,
@@ -534,7 +537,7 @@ fun ExpressiveCategoryDetailScreen(
                                         )
                                         Spacer(modifier = Modifier.width(6.dp))
                                         Text(
-                                            text = "Group: ${effectiveGroup.shortLabel}",
+                                            text = stringResource(R.string.cat_group_fmt, effectiveGroup.shortLabel),
                                             fontFamily = LocalAppFont.current,
                                             fontSize = 12.sp,
                                             fontWeight = FontWeight.Medium,
@@ -628,7 +631,7 @@ fun ExpressiveCategoryDetailScreen(
                                             uncheckedColor = colors.muted.copy(alpha = 0.65f)
                                         ),
                                         modifier = Modifier.semantics {
-                                            contentDescription = "Select all items in $dateLabel"
+                                            contentDescription = stringResource(R.string.cat_select_all_in_fmt, dateLabel)
                                         }
                                     )
                                 }
@@ -827,7 +830,7 @@ private fun CategoryFileRow(
         }
 
         IconButton(onClick = onMenuClick, modifier = Modifier.size(34.dp)) {
-            Icon(Icons.Default.MoreVert, contentDescription = "Menu", tint = colors.muted, modifier = Modifier.size(18.dp))
+            Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.menu), tint = colors.muted, modifier = Modifier.size(18.dp))
         }
     }
 }
@@ -972,7 +975,7 @@ private fun CategoryGridCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
-                        contentDescription = "Options",
+                        contentDescription = stringResource(R.string.options),
                         tint = Color.White,
                         modifier = Modifier.size(15.dp)
                     )
@@ -994,7 +997,7 @@ private fun CategoryGridCard(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(R.string.settings_selected),
                             tint = colors.ink,
                             modifier = Modifier.size(15.dp)
                         )
@@ -1287,7 +1290,7 @@ private fun CategoryFoldersStrip(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = "Folders",
+                    text = stringResource(R.string.folders),
                     fontFamily = LocalAppFont.current,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1313,7 +1316,7 @@ private fun CategoryFoldersStrip(
                         .clickable(onClick = onViewAllClick)
                 ) {
                     Text(
-                        text = "View all",
+                        text = stringResource(R.string.view_all),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
@@ -1637,7 +1640,7 @@ private fun CategorySortAndGroupBottomSheet(
                 .padding(bottom = 28.dp)
         ) {
             Text(
-                text = "Sort & Group $categoryTitle",
+                text = stringResource(R.string.cat_sort_and_group_fmt, categoryTitle),
                 fontFamily = appFont,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
@@ -1646,7 +1649,7 @@ private fun CategorySortAndGroupBottomSheet(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Group By",
+                text = stringResource(R.string.cat_group_by),
                 fontFamily = appFont,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1700,7 +1703,7 @@ private fun CategorySortAndGroupBottomSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             Text(
-                text = "Sort By",
+                text = stringResource(R.string.cat_sort_by),
                 fontFamily = appFont,
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -1741,7 +1744,7 @@ private fun CategorySortAndGroupBottomSheet(
                     if (selected) {
                         Icon(
                             imageVector = Icons.Default.Check,
-                            contentDescription = "Selected",
+                            contentDescription = stringResource(R.string.settings_selected),
                             tint = colors.accent,
                             modifier = Modifier.size(18.dp)
                         )

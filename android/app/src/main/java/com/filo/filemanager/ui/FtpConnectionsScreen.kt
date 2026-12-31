@@ -84,7 +84,7 @@ fun FtpConnectionsDialog(
 
                 OrionSheetTitle(
                     title = stringResource(R.string.ftp_connections_title),
-                    subtitle = "${state.savedConnections.size} saved connections",
+                    subtitle = stringResource(R.string.cloud_saved_connections_fmt, state.savedConnections.size),
                     icon = Icons.Outlined.FolderShared,
                     accent = ExpressiveColors.OrionTeal
                 )

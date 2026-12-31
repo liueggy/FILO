@@ -577,7 +577,7 @@ fun DocumentViewerScreen(
                                 },
                                 onEnsureTextBoxesLoaded = { ensurePdfTextBoxes(index) },
                                 onNoTextFeedback = {
-                                    onAction(AppAction.ShowToast("No selectable text on this page"))
+                                    onAction(AppAction.ShowToast(context.getString(R.string.doc_no_selectable_text)))
                                 }
                             )
                         }
@@ -688,11 +688,11 @@ fun DocumentViewerScreen(
                     haptics.tap()
                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText("PDF Text", selectedText))
-                    onAction(AppAction.ShowToast("Copied to clipboard"))
+                    onAction(AppAction.ShowToast(context.getString(R.string.copied_to_clipboard)))
                 },
                 onShare = {
                     haptics.tap()
-                    ExportUtils.sharePlainText(context, selectedText, "Share selected text")
+                    ExportUtils.sharePlainText(context, selectedText, context.getString(R.string.doc_share_selected_text))
                 },
                 onSelectAllPage = {
                     haptics.tap()
@@ -703,7 +703,7 @@ fun DocumentViewerScreen(
                             wholeDocSelectedText = null
                             activeSelection = PdfTextSelection(targetPage, 0, boxes.lastIndex)
                         } else {
-                            onAction(AppAction.ShowToast("No embedded text detected on this page"))
+                            onAction(AppAction.ShowToast(context.getString(R.string.doc_no_embedded_text_page)))
                         }
                     }
                 },
@@ -713,7 +713,7 @@ fun DocumentViewerScreen(
                         val pdfRenderer = renderer as? NativePdfRenderer ?: return@launch
                         val allText = pdfRenderer.extractTextForPages((0 until pageCount).toList())
                         if (allText.isBlank()) {
-                            onAction(AppAction.ShowToast("No embedded text detected in document"))
+                            onAction(AppAction.ShowToast(context.getString(R.string.doc_no_embedded_text_doc)))
                         } else {
                             activeSelection = null
                             wholeDocSelectedText = allText.trim()
@@ -786,11 +786,11 @@ fun DocumentViewerScreen(
                             coroutineScope.launch {
                                 val text = pptRenderer.extractAllText()
                                 if (text.isBlank()) {
-                                    onAction(AppAction.ShowToast("No text found in presentation"))
+                                    onAction(AppAction.ShowToast(context.getString(R.string.doc_no_text_in_presentation)))
                                 } else {
                                     val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                     clipboard.setPrimaryClip(android.content.ClipData.newPlainText(fileItem.name, text))
-                                    onAction(AppAction.ShowToast("Presentation text copied"))
+                                    onAction(AppAction.ShowToast(context.getString(R.string.doc_presentation_text_copied)))
                                 }
                             }
                         }
@@ -832,7 +832,7 @@ fun DocumentViewerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Pages ($pageCount)",
+                            text = stringResource(R.string.doc_pages_count_fmt, pageCount),
                             fontSize = 19.sp,
                             fontWeight = FontWeight.SemiBold,
                             fontFamily = LocalAppFont.current,
@@ -848,7 +848,7 @@ fun DocumentViewerScreen(
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Close,
-                                contentDescription = "Close",
+                                contentDescription = stringResource(R.string.close),
                                 tint = colors.text,
                                 modifier = Modifier.size(18.dp)
                             )
@@ -900,7 +900,7 @@ fun DocumentViewerScreen(
                 pageCount = pageCount,
                 onDismiss = { showPdfToolsSheet = false },
                 onCreatedPdf = { created ->
-                    onAction(AppAction.ShowToast("Created ${created.name} in Documents/FILO_PDF"))
+                    onAction(AppAction.ShowToast(context.getString(R.string.doc_created_in_pdf_folder_fmt, created.name)))
                 }
             )
         }
@@ -1427,7 +1427,7 @@ private fun ExpressiveDocTopBar(
                 IconButton(onClick = { haptics.tap(); onResetZoom() }) {
                     Icon(
                         imageVector = Icons.Outlined.FitScreen,
-                        contentDescription = "Reset zoom",
+                        contentDescription = stringResource(R.string.doc_reset_zoom),
                         tint = colors.accent
                     )
                 }
@@ -1437,21 +1437,21 @@ private fun ExpressiveDocTopBar(
                 IconButton(onClick = onOpenSearch) {
                     Icon(
                         imageVector = if (searchOpen) Icons.Filled.SearchOff else Icons.Outlined.Search,
-                        contentDescription = "Search in PDF",
+                        contentDescription = stringResource(R.string.doc_search_in_pdf),
                         tint = if (searchOpen) colors.accent else colors.text
                     )
                 }
                 IconButton(onClick = onOpenPdfTools) {
                     Icon(
                         imageVector = Icons.Outlined.Build,
-                        contentDescription = "PDF Tools",
+                        contentDescription = stringResource(R.string.doc_pdf_tools),
                         tint = colors.text
                     )
                 }
                 IconButton(onClick = onOpenExport) {
                     Icon(
                         imageVector = Icons.Outlined.IosShare,
-                        contentDescription = "Export / Save As",
+                        contentDescription = stringResource(R.string.doc_export_save_as),
                         tint = colors.text
                     )
                 }
@@ -1460,7 +1460,7 @@ private fun ExpressiveDocTopBar(
             IconButton(onClick = onToggleInvert) {
                 Icon(
                     imageVector = if (invertColors) Icons.Filled.DarkMode else Icons.Outlined.DarkMode,
-                    contentDescription = "Night reading",
+                    contentDescription = stringResource(R.string.doc_night_reading),
                     tint = if (invertColors) colors.accent else colors.text
                 )
             }
@@ -1477,7 +1477,7 @@ private fun ExpressiveDocTopBar(
                 IconButton(onClick = onOpenPagesGrid) {
                     Icon(
                         imageVector = Icons.Outlined.GridView,
-                        contentDescription = "Pages",
+                        contentDescription = stringResource(R.string.pages),
                         tint = colors.text
                     )
                 }
@@ -1495,7 +1495,7 @@ private fun ExpressiveDocTopBar(
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = onSearchQueryChange,
-                    placeholder = { Text("Find text in PDF…", fontSize = 13.sp) },
+                    placeholder = { Text(stringResource(R.string.doc_find_text_pdf_hint), fontSize = 13.sp) },
                     singleLine = true,
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp),
@@ -1513,10 +1513,10 @@ private fun ExpressiveDocTopBar(
                     }
                 )
                 IconButton(onClick = onPrevMatch, enabled = searchMatchCount > 0) {
-                    Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = "Previous match", tint = colors.text)
+                    Icon(Icons.Outlined.KeyboardArrowUp, contentDescription = stringResource(R.string.doc_prev_match), tint = colors.text)
                 }
                 IconButton(onClick = onNextMatch, enabled = searchMatchCount > 0) {
-                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = "Next match", tint = colors.text)
+                    Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = stringResource(R.string.doc_next_match), tint = colors.text)
                 }
             }
         }
@@ -1741,7 +1741,7 @@ private fun PdfPasswordUnlockView(
             )
             Spacer(modifier = Modifier.height(16.dp))
             Text(
-                text = "Password protected PDF",
+                text = stringResource(R.string.doc_password_protected_pdf),
                 fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 fontFamily = LocalAppFont.current,
@@ -1938,7 +1938,7 @@ private fun PdfErrorView(
                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
-                    text = "Open in External App",
+                    text = stringResource(R.string.doc_open_external_app),
                     fontFamily = LocalAppFont.current,
                     fontWeight = FontWeight.SemiBold
                 )
@@ -2224,7 +2224,7 @@ private fun ExpressiveDocBottomSheet(
             ) {
                 DocActionCard(
                     icon = Icons.Outlined.Share,
-                    label = "Share",
+                    label = stringResource(R.string.share),
                     onClick = {
                         val uri = FileProvider.getUriForFile(
                             context,
@@ -2243,14 +2243,14 @@ private fun ExpressiveDocBottomSheet(
 
                 DocActionCard(
                     icon = Icons.AutoMirrored.Outlined.OpenInNew,
-                    label = "Open",
+                    label = stringResource(R.string.open),
                     onClick = { openDocExternally(context, fileItem) }
                 )
 
                 val isFav = fileItem.isPinned
                 DocActionCard(
                     icon = if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    label = if (isFav) "Unfav" else "Fav",
+                    label = if (isFav) stringResource(R.string.doc_unfav) else stringResource(R.string.doc_fav),
                     isHighlight = isFav,
                     onClick = { onAction(AppAction.TogglePin(fileItem.path)) }
                 )
@@ -2258,7 +2258,7 @@ private fun ExpressiveDocBottomSheet(
                 if (ext == "pdf") {
                     DocActionCard(
                         icon = Icons.Outlined.IosShare,
-                        label = "Export",
+                        label = stringResource(R.string.export),
                         onClick = onExportClick
                     )
                 }
@@ -2266,7 +2266,7 @@ private fun ExpressiveDocBottomSheet(
                 if (ext == "pdf" || ext in setOf("pptx", "pptm", "ppt", "ppsx", "pps", "odp", "docx")) {
                     DocActionCard(
                         icon = Icons.Outlined.Print,
-                        label = "Print",
+                        label = stringResource(R.string.print),
                         onClick = onPrintClick
                     )
                 }
@@ -2274,18 +2274,18 @@ private fun ExpressiveDocBottomSheet(
                 if (onCopyAllTextClick != null) {
                     DocActionCard(
                         icon = Icons.Outlined.Notes,
-                        label = "Copy Text",
+                        label = stringResource(R.string.doc_copy_text),
                         onClick = onCopyAllTextClick
                     )
                 }
 
                 DocActionCard(
                     icon = Icons.Outlined.ContentCopy,
-                    label = "Copy Path",
+                    label = stringResource(R.string.doc_copy_path),
                     onClick = {
                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                         clipboard.setPrimaryClip(android.content.ClipData.newPlainText("File Path", fileItem.path))
-                        onAction(AppAction.ShowToast("Path copied"))
+                        onAction(AppAction.ShowToast(context.getString(R.string.path_copied)))
                     }
                 )
             }
@@ -2305,7 +2305,7 @@ private fun ExpressiveDocBottomSheet(
             ) {
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowUp,
-                    contentDescription = if (isExpanded) "Hide details" else "Show details",
+                    contentDescription = if (isExpanded) stringResource(R.string.doc_hide_details) else stringResource(R.string.doc_show_details),
                     tint = colors.text,
                     modifier = Modifier
                         .size(20.dp)
@@ -2326,7 +2326,7 @@ private fun ExpressiveDocBottomSheet(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Text(
-                    text = "$sizeFormatted · ${ext.uppercase()} · Page ${currentPage + 1} of $pageCount",
+                    text = stringResource(R.string.doc_page_of_fmt, sizeFormatted, ext.uppercase(), currentPage + 1, pageCount),
                     fontSize = 12.sp,
                     fontFamily = LocalAppFont.current,
                     color = colors.muted,
@@ -2419,13 +2419,13 @@ private fun ExpressiveDocDetailsCard(fileItem: FileItem, pageCount: Int) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             DocDetailItem(
-                label = "Modified",
+                label = stringResource(R.string.modified),
                 value = modifiedFormatted,
                 icon = Icons.Outlined.CalendarToday,
                 modifier = Modifier.weight(1f)
             )
             DocDetailItem(
-                label = "Format",
+                label = stringResource(R.string.format),
                 value = ext,
                 icon = Icons.Outlined.Description,
                 modifier = Modifier.weight(0.6f)
@@ -2437,13 +2437,13 @@ private fun ExpressiveDocDetailsCard(fileItem: FileItem, pageCount: Int) {
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             DocDetailItem(
-                label = "Pages",
+                label = stringResource(R.string.pages),
                 value = "$pageCount",
                 icon = Icons.AutoMirrored.Outlined.MenuBook,
                 modifier = Modifier.weight(1f)
             )
             DocDetailItem(
-                label = "Size",
+                label = stringResource(R.string.size),
                 value = sizeFormatted,
                 icon = Icons.Outlined.Storage,
                 modifier = Modifier.weight(0.6f)
@@ -2591,30 +2591,30 @@ private fun PdfSelectionToolbar(
         ) {
             SelectionToolbarAction(
                 icon = Icons.Outlined.ContentCopy,
-                label = "Copy",
+                label = stringResource(R.string.copy),
                 onClick = onCopy
             )
             SelectionToolbarAction(
                 icon = Icons.Outlined.Share,
-                label = "Share",
+                label = stringResource(R.string.share),
                 onClick = onShare
             )
             if (!isWholePageSelected && !isWholeDocSelected) {
                 SelectionToolbarAction(
                     icon = Icons.Outlined.SelectAll,
-                    label = "Select All",
+                    label = stringResource(R.string.select_all),
                     onClick = onSelectAllPage
                 )
             } else if (pageCount > 1 && !isWholeDocSelected) {
                 SelectionToolbarAction(
                     icon = Icons.Outlined.SelectAll,
-                    label = "All Pages",
+                    label = stringResource(R.string.doc_all_pages),
                     onClick = onSelectAllDocument
                 )
             }
             SelectionToolbarAction(
                 icon = Icons.Outlined.Description,
-                label = "Export .txt",
+                label = stringResource(R.string.doc_export_txt),
                 onClick = onExportTxt
             )
             IconButton(
@@ -2623,7 +2623,7 @@ private fun PdfSelectionToolbar(
             ) {
                 Icon(
                     imageVector = Icons.Default.Close,
-                    contentDescription = "Clear selection",
+                    contentDescription = stringResource(R.string.doc_clear_selection),
                     tint = colors.muted,
                     modifier = Modifier.size(16.dp)
                 )
@@ -2728,7 +2728,7 @@ private fun ExportSelectedTextSheet(
                 showFolderPicker = false
                 saveToDestination(ExportDestination.LocalFolder(chosen))
             },
-            confirmLabel = "Save here"
+            confirmLabel = stringResource(R.string.save_here)
         )
     }
 
@@ -2747,14 +2747,14 @@ private fun ExportSelectedTextSheet(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Export Selection as .txt",
+                text = stringResource(R.string.doc_export_selection_txt),
                 fontFamily = LocalAppFont.current,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = colors.text
             )
             Text(
-                text = "${selectedText.length} characters selected",
+                text = stringResource(R.string.doc_chars_selected_fmt, selectedText.length),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
                 color = colors.muted
@@ -2762,7 +2762,7 @@ private fun ExportSelectedTextSheet(
             OutlinedTextField(
                 value = fileName,
                 onValueChange = { fileName = it },
-                label = { Text("Filename") },
+                label = { Text(stringResource(R.string.file_name)) },
                 singleLine = true,
                 shape = RoundedCornerShape(14.dp),
                 modifier = Modifier.fillMaxWidth()
@@ -2778,7 +2778,7 @@ private fun ExportSelectedTextSheet(
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink),
                     modifier = Modifier.weight(1f).height(46.dp)
                 ) {
-                    Text("Save to Folder", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.save_to_folder), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(
                     onClick = { saveToDestination(ExportDestination.ShareOnly) },
@@ -2786,7 +2786,7 @@ private fun ExportSelectedTextSheet(
                     shape = CircleShape,
                     modifier = Modifier.weight(1f).height(46.dp)
                 ) {
-                    Text("Share .txt", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.doc_share_txt), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                 }
             }
             OutlinedButton(
@@ -2795,7 +2795,7 @@ private fun ExportSelectedTextSheet(
                 shape = CircleShape,
                 modifier = Modifier.fillMaxWidth().height(42.dp)
             ) {
-                Text("Choose via System Picker (SAF / SD Card)", fontFamily = LocalAppFont.current)
+                Text(stringResource(R.string.choose_via_saf_picker), fontFamily = LocalAppFont.current)
             }
         }
     }

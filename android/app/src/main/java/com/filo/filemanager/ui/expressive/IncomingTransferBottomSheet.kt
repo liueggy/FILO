@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.text.format.Formatter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -67,7 +70,7 @@ fun IncomingTransferBottomSheet(
             )
 
             OrionSheetTitle(
-                title = "Incoming Transfer",
+                title = stringResource(R.string.transfer_incoming_title),
                 subtitle = "${request.sender.alias} · ${request.senderIp}",
                 icon = deviceIcon,
                 accent = ExpressiveColors.OrionTeal
@@ -152,7 +155,7 @@ fun IncomingTransferBottomSheet(
                     )
                 ) {
                     Text(
-                        text = "Decline",
+                        text = stringResource(R.string.transfer_decline),
                         fontFamily = LocalAppFont.current,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Medium
@@ -171,7 +174,7 @@ fun IncomingTransferBottomSheet(
                     )
                 ) {
                     Text(
-                        text = "Accept",
+                        text = stringResource(R.string.transfer_accept),
                         fontFamily = LocalAppFont.current,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold

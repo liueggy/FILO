@@ -92,7 +92,7 @@ fun SmbFormDialog(
 
             OrionSheetTitle(
                 title = stringResource(R.string.add_smb_connection_title),
-                subtitle = "Connect to Windows share or NAS",
+                subtitle = stringResource(R.string.smb_form_sub),
                 icon = Icons.Outlined.Dns,
                 accent = ExpressiveColors.OrionBlue
             )

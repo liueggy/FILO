@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.webkit.WebView
@@ -117,7 +120,7 @@ private fun EpubReaderContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.text)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -132,28 +135,28 @@ private fun EpubReaderContent(
                 val total = book?.chapters?.size ?: 0
                 if (total > 0) {
                     Text(
-                        text = "Chapter ${chapterIndex + 1} / $total",
+                        text = stringResource(R.string.book_chapter_progress_fmt, chapterIndex + 1, total),
                         fontSize = 11.5.sp,
                         color = colors.muted
                     )
                 }
             }
             IconButton(onClick = { fontSizePx = (fontSizePx - 2).coerceAtLeast(12) }) {
-                Icon(Icons.Outlined.TextDecrease, contentDescription = "Smaller text", tint = colors.text)
+                Icon(Icons.Outlined.TextDecrease, contentDescription = stringResource(R.string.book_smaller_text), tint = colors.text)
             }
             IconButton(onClick = { fontSizePx = (fontSizePx + 2).coerceAtMost(30) }) {
-                Icon(Icons.Outlined.TextIncrease, contentDescription = "Larger text", tint = colors.text)
+                Icon(Icons.Outlined.TextIncrease, contentDescription = stringResource(R.string.book_larger_text), tint = colors.text)
             }
             IconButton(onClick = { onAction(AppAction.ToggleViewerTheme(isViewerDark)) }) {
                 Icon(
                     if (isViewerDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                    contentDescription = "Theme",
+                    contentDescription = stringResource(R.string.settings_theme),
                     tint = colors.text
                 )
             }
             if ((book?.chapters?.size ?: 0) > 1) {
                 IconButton(onClick = { showToc = true }) {
-                    Icon(Icons.Outlined.MenuBook, contentDescription = "Chapters", tint = colors.text)
+                    Icon(Icons.Outlined.MenuBook, contentDescription = stringResource(R.string.book_chapters), tint = colors.text)
                 }
             }
         }
@@ -211,11 +214,11 @@ private fun EpubReaderContent(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 TextButton(enabled = chapterIndex > 0, onClick = { chapterIndex-- }) {
-                    Text("Prev")
+                    Text(stringResource(R.string.book_prev))
                 }
                 Text("${chapterIndex + 1} / ${chapters.size}", fontSize = 12.sp, color = colors.muted)
                 TextButton(enabled = chapterIndex < chapters.lastIndex, onClick = { chapterIndex++ }) {
-                    Text("Next")
+                    Text(stringResource(R.string.video_next))
                 }
             }
         }
@@ -306,21 +309,21 @@ private fun ComicReaderContent(
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onClose) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back", tint = colors.text)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(fileItem.name, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = colors.text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (pageFiles.isNotEmpty()) {
-                    Text("Page ${currentPage + 1} / ${pageFiles.size}", fontSize = 11.5.sp, color = colors.muted)
+                    Text(stringResource(R.string.book_page_progress_fmt, currentPage + 1, pageFiles.size), fontSize = 11.5.sp, color = colors.muted)
                 }
             }
             if (scale > 1.05f) {
                 IconButton(onClick = { scale = 1f }) {
-                    Icon(Icons.Outlined.FitScreen, contentDescription = "Reset zoom", tint = colors.accent)
+                    Icon(Icons.Outlined.FitScreen, contentDescription = stringResource(R.string.doc_reset_zoom), tint = colors.accent)
                 }
             }
             IconButton(onClick = { onAction(AppAction.ToggleViewerTheme(isViewerDark)) }) {
-                Icon(if (isViewerDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, contentDescription = "Theme", tint = colors.text)
+                Icon(if (isViewerDark) Icons.Outlined.LightMode else Icons.Outlined.DarkMode, contentDescription = stringResource(R.string.settings_theme), tint = colors.text)
             }
         }
 
@@ -337,7 +340,7 @@ private fun ComicReaderContent(
             when {
                 loading -> ExpressiveCircularLoader(size = 38.dp, color = colors.accent, modifier = Modifier.align(Alignment.Center))
                 error != null -> Text(error!!, color = colors.text, modifier = Modifier.align(Alignment.Center).padding(24.dp))
-                pageFiles.isEmpty() -> Text("No comic images found in archive.", color = colors.text, modifier = Modifier.align(Alignment.Center))
+                pageFiles.isEmpty() -> Text(stringResource(R.string.book_no_comic_images), color = colors.text, modifier = Modifier.align(Alignment.Center))
                 else -> {
                     LazyColumn(
                         state = listState,

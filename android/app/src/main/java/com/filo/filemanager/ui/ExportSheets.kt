@@ -16,6 +16,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -231,7 +233,7 @@ fun PdfExportBottomSheet(
                 pendingDestinationAction = null
                 act?.invoke(ExportDestination.LocalFolder(chosenPath))
             },
-            confirmLabel = "Save here"
+            confirmLabel = stringResource(R.string.save_here)
         )
     }
 
@@ -272,7 +274,7 @@ fun PdfExportBottomSheet(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Export / Save As",
+                        text = stringResource(R.string.doc_export_save_as),
                         fontFamily = LocalAppFont.current,
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -288,7 +290,7 @@ fun PdfExportBottomSheet(
                     )
                 }
                 IconButton(onClick = { if (!isExporting) onDismiss() }) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close", tint = colors.text)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close), tint = colors.text)
                 }
             }
 
@@ -303,7 +305,7 @@ fun PdfExportBottomSheet(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     Text(
-                        text = "This PDF is password protected. Enter the password to export:",
+                        text = stringResource(R.string.export_pdf_password_prompt),
                         fontFamily = LocalAppFont.current,
                         fontSize = 13.sp,
                         color = colors.text
@@ -314,7 +316,7 @@ fun PdfExportBottomSheet(
                             unlockPassword = it
                             unlockError = null
                         },
-                        label = { Text("PDF Password") },
+                        label = { Text(stringResource(R.string.export_pdf_password)) },
                         singleLine = true,
                         visualTransformation = PasswordVisualTransformation(),
                         shape = RoundedCornerShape(14.dp),
@@ -346,7 +348,7 @@ fun PdfExportBottomSheet(
                         colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink),
                         modifier = Modifier.fillMaxWidth()
                     ) {
-                        Text("Unlock PDF", fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                        Text(stringResource(R.string.export_unlock_pdf), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
                     }
                 }
             } else {
@@ -374,7 +376,7 @@ fun PdfExportBottomSheet(
                 // Page Selection
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(
-                        text = "PAGES TO EXPORT",
+                        text = stringResource(R.string.export_pages_to_export),
                         fontFamily = LocalAppFont.current,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -418,7 +420,7 @@ fun PdfExportBottomSheet(
                                 customRangeText = it
                                 statusError = null
                             },
-                            label = { Text("Page range (e.g. 1-3, 5)") },
+                            label = { Text(stringResource(R.string.export_page_range_hint)) },
                             singleLine = true,
                             shape = RoundedCornerShape(14.dp),
                             modifier = Modifier.fillMaxWidth()
@@ -430,7 +432,7 @@ fun PdfExportBottomSheet(
                 if (selectedTab == PdfExportTab.IMAGES) {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            text = "FORMAT & QUALITY",
+                            text = stringResource(R.string.export_format_quality),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -443,7 +445,7 @@ fun PdfExportBottomSheet(
                         ) {
                             ExportImageFormat.entries.forEach { fmt ->
                                 ExportChoiceChip(
-                                    label = if (fmt == ExportImageFormat.PNG) "PNG (Lossless)" else "JPEG",
+                                    label = if (fmt == ExportImageFormat.PNG) stringResource(R.string.export_png_lossless) else "JPEG",
                                     icon = null,
                                     selected = imageFormat == fmt,
                                     onClick = {
@@ -468,7 +470,7 @@ fun PdfExportBottomSheet(
                                     horizontalArrangement = Arrangement.SpaceBetween
                                 ) {
                                     Text(
-                                        text = "JPEG Quality",
+                                        text = stringResource(R.string.export_jpeg_quality),
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.Medium,
@@ -719,7 +721,7 @@ fun ImageExportBottomSheet(
                 pendingDestinationAction = null
                 act?.invoke(ExportDestination.LocalFolder(chosenPath))
             },
-            confirmLabel = "Save here"
+            confirmLabel = stringResource(R.string.save_here)
         )
     }
 
@@ -779,7 +781,7 @@ fun ImageExportBottomSheet(
                     )
                 }
                 IconButton(onClick = { if (!isExporting) onDismiss() }) {
-                    Icon(Icons.Outlined.Close, contentDescription = "Close", tint = colors.text)
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.close), tint = colors.text)
                 }
             }
 
@@ -812,7 +814,7 @@ fun ImageExportBottomSheet(
                     ) {
                         ExportImageFormat.entries.forEach { fmt ->
                             ExportChoiceChip(
-                                label = if (fmt == ExportImageFormat.PNG) "PNG (Lossless)" else "JPEG",
+                                label = if (fmt == ExportImageFormat.PNG) stringResource(R.string.export_png_lossless) else "JPEG",
                                 icon = null,
                                 selected = imageFormat == fmt,
                                 onClick = {
@@ -838,7 +840,7 @@ fun ImageExportBottomSheet(
                                 horizontalArrangement = Arrangement.SpaceBetween
                             ) {
                                 Text(
-                                    text = "JPEG Quality",
+                                    text = stringResource(R.string.export_jpeg_quality),
                                     fontFamily = LocalAppFont.current,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Medium,
@@ -897,7 +899,7 @@ fun ImageExportBottomSheet(
                 ImageExportTab.PDF -> {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
-                            text = "PDF PAGE SIZE",
+                            text = stringResource(R.string.export_pdf_page_size),
                             fontFamily = LocalAppFont.current,
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -960,7 +962,7 @@ fun ImageExportBottomSheet(
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
-                                text = "Offline text extraction (OCR) unavailable",
+                                text = stringResource(R.string.export_ocr_unavailable),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -968,7 +970,7 @@ fun ImageExportBottomSheet(
                             )
                         }
                         Text(
-                            text = "FILO operates strictly offline without an OCR engine bundled. You can export this image's resolution, file details, and EXIF metadata as a .txt report.",
+                            text = stringResource(R.string.export_ocr_offline_desc),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.sp,
                             color = colors.muted,
@@ -1087,7 +1089,7 @@ private fun ExportDestinationButtons(
     val colors = ExpressiveTheme.colors
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            text = "DESTINATION",
+            text = stringResource(R.string.export_destination),
             fontFamily = LocalAppFont.current,
             fontSize = 11.sp,
             fontWeight = FontWeight.SemiBold,
@@ -1108,7 +1110,7 @@ private fun ExportDestinationButtons(
                 Icon(Icons.Outlined.Folder, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Save to Folder",
+                    text = stringResource(R.string.save_to_folder),
                     fontFamily = LocalAppFont.current,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1124,7 +1126,7 @@ private fun ExportDestinationButtons(
                 Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = "Share",
+                    text = stringResource(R.string.share),
                     fontFamily = LocalAppFont.current,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -1141,7 +1143,7 @@ private fun ExportDestinationButtons(
             Icon(Icons.Outlined.DriveFileMove, contentDescription = null, modifier = Modifier.size(17.dp))
             Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Choose via System Picker (SAF / SD Card)",
+                text = stringResource(R.string.choose_via_saf_picker),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
                 fontWeight = FontWeight.Medium,

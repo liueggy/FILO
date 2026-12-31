@@ -1,5 +1,8 @@
 package com.filo.filemanager.ui.expressive
 
+import androidx.compose.ui.res.stringResource
+import com.filo.filemanager.R
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -215,8 +218,8 @@ fun ExpressiveCloudScreen(
         ) {
             item(key = "cloud_header") {
                 ExpressiveScreenHeader(
-                    title = "Cloud & NAS",
-                    subtitle = "Remote drives and network shares",
+                    title = stringResource(R.string.cloud_title),
+                    subtitle = stringResource(R.string.cloud_subtitle),
                     leftIcon = Icons.Default.Menu,
                     onLeftClick = onMenuClick,
                     leftDescription = "Open menu",
@@ -235,7 +238,7 @@ fun ExpressiveCloudScreen(
             item(key = "cloud_empty") {
                 OrionEmptyState(
                     icon = Icons.Outlined.CloudQueue,
-                    title = "No cloud or NAS connected",
+                    title = stringResource(R.string.cloud_none_connected),
                     body = "Link a cloud drive or local network server below to browse and transfer seamlessly.",
                     accent = ExpressiveTokens.OrionSky
                 )
@@ -243,8 +246,8 @@ fun ExpressiveCloudScreen(
 
             item(key = "add_storage_title") {
                 OrionSectionHeader(
-                    title = "Add storage",
-                    subtitle = "Tap a provider to sign in or configure"
+                    title = stringResource(R.string.cloud_add_storage),
+                    subtitle = stringResource(R.string.cloud_add_storage_sub)
                 )
             }
 
@@ -304,8 +307,8 @@ fun ExpressiveCloudScreen(
         Column(modifier = modifier.fillMaxSize()) {
             // Top bar
             ExpressiveScreenHeader(
-                title = "Cloud & NAS",
-                subtitle = "${activeConnections.size} connected",
+                title = stringResource(R.string.cloud_title),
+                subtitle = stringResource(R.string.cloud_connected_count_fmt, activeConnections.size),
                 leftIcon = if (!isAtRoot) Icons.AutoMirrored.Filled.ArrowBack else Icons.Default.Menu,
                 onLeftClick = {
                     if (!isAtRoot) {
@@ -406,13 +409,13 @@ fun ExpressiveCloudScreen(
                                 onClick = { switchConnection(currentConnectionIndex - 1) },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.ChevronLeft, contentDescription = "Previous", tint = heroFg)
+                                Icon(Icons.Default.ChevronLeft, contentDescription = stringResource(R.string.video_previous), tint = heroFg)
                             }
                             IconButton(
                                 onClick = { switchConnection(currentConnectionIndex + 1) },
                                 modifier = Modifier.size(32.dp)
                             ) {
-                                Icon(Icons.Default.ChevronRight, contentDescription = "Next", tint = heroFg)
+                                Icon(Icons.Default.ChevronRight, contentDescription = stringResource(R.string.video_next), tint = heroFg)
                             }
                         }
 
@@ -427,7 +430,7 @@ fun ExpressiveCloudScreen(
                                 .padding(horizontal = 11.dp, vertical = 6.dp)
                         ) {
                             Text(
-                                text = "Disconnect",
+                                text = stringResource(R.string.disconnect),
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 11.5.sp,
                                 fontWeight = FontWeight.SemiBold,
@@ -499,7 +502,7 @@ fun ExpressiveCloudScreen(
                 Spacer(modifier = Modifier.weight(1f))
                 OrionFilterIconButton(
                     icon = if (state.isListMode) Icons.Default.GridView else Icons.AutoMirrored.Filled.ViewList,
-                    contentDescription = "Toggle view",
+                    contentDescription = stringResource(R.string.toggle_view),
                     onClick = { onAction(AppAction.ToggleViewMode) }
                 )
             }
@@ -524,7 +527,7 @@ fun ExpressiveCloudScreen(
                     ) {
                         OrionEmptyState(
                             icon = Icons.Outlined.FolderOpen,
-                            title = "This folder is empty",
+                            title = stringResource(R.string.cloud_empty_folder),
                             body = "No files in ${activeConn.name}",
                             accent = connSemantic
                         )
@@ -624,8 +627,8 @@ fun ExpressiveCloudScreen(
         val isCloudService = connToDisconnect.id in listOf("drive", "mega", "dropbox")
         ExpressiveConfirmationSheet(
             title = if (isCloudService) "Log out of ${connToDisconnect.name}?" else "Disconnect ${connToDisconnect.name}?",
-            subtitle = "You will be disconnected from ${connToDisconnect.accountInfo}.",
-            confirmLabel = if (isCloudService) "Log out" else "Disconnect",
+            subtitle = stringResource(R.string.home_disconnect_confirm_fmt, connToDisconnect.accountInfo),
+            confirmLabel = if (isCloudService) "Log out" else stringResource(R.string.disconnect),
             cancelLabel = "Cancel",
             onConfirm = {
                 when {

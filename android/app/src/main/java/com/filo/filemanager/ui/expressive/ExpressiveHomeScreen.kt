@@ -287,8 +287,8 @@ fun ExpressiveHomeScreen(
             // 6. Browse by Category (4 top + 4 bottom stacked grid)
             item(key = "categories_header", contentType = "section_header") {
                 OrionSectionHeader(
-                    title = "Browse by category",
-                    subtitle = "Tap a badge to view matching files",
+                    title = stringResource(R.string.home_browse_by_category),
+                    subtitle = stringResource(R.string.home_browse_by_category_sub),
                     modifier = Modifier.padding(top = 12.dp)
                 )
             }
@@ -668,7 +668,7 @@ fun ExpressiveStorageCard(
                         horizontalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = "Switch",
+                            text = stringResource(R.string.switch_action),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.SemiBold,
@@ -712,7 +712,7 @@ fun ExpressiveStorageCard(
                         }
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "${storage.name} · %.1f / %.1f GB used".format(usedGb, totalGb),
+                            text = stringResource(R.string.home_storage_used_fmt, storage.name, usedGb, totalGb),
                             fontFamily = LocalAppFont.current,
                             fontSize = 12.5.sp,
                             color = cardFg.copy(alpha = 0.8f),
@@ -1087,7 +1087,7 @@ fun ExpressiveRecentFileRow(
         IconButton(onClick = onMenuClick) {
             Icon(
                 imageVector = Icons.Default.MoreVert,
-                contentDescription = "Options",
+                contentDescription = stringResource(R.string.options),
                 tint = colors.muted,
                 modifier = Modifier.size(20.dp)
             )
@@ -1248,7 +1248,7 @@ fun StorageSwitcherBottomSheet(
         val isCloud = itemToDisconnect.id in listOf("drive", "mega", "dropbox")
         ExpressiveConfirmationSheet(
             title = if (isCloud) stringResource(R.string.logout_prompt, itemToDisconnect.name) else stringResource(R.string.disconnect_prompt, itemToDisconnect.name),
-            subtitle = "You will be disconnected from ${itemToDisconnect.detail}.",
+            subtitle = stringResource(R.string.home_disconnect_confirm_fmt, itemToDisconnect.detail),
             confirmLabel = if (isCloud) stringResource(R.string.logout_action) else stringResource(R.string.disconnect_action),
             cancelLabel = stringResource(R.string.cancel),
             onConfirm = {
@@ -1313,7 +1313,7 @@ private fun StorageSourceTile(
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Outlined.Logout,
-                    contentDescription = "Disconnect",
+                    contentDescription = stringResource(R.string.disconnect),
                     tint = ExpressiveTokens.OrionRose,
                     modifier = Modifier.size(18.dp)
                 )
@@ -1322,7 +1322,7 @@ private fun StorageSourceTile(
         if (isSelected) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = "Active",
+                contentDescription = stringResource(R.string.settings_badge_active),
                 tint = colors.accent,
                 modifier = Modifier.size(20.dp)
             )
@@ -1346,7 +1346,7 @@ fun ExpressiveShortcutsSection(
 
     Column(modifier = modifier.fillMaxWidth()) {
         OrionSectionHeader(
-            title = "Shortcuts",
+            title = stringResource(R.string.home_shortcuts),
             subtitle = if (shortcuts.isEmpty()) {
                 "Pin folders, files, or remote drives"
             } else {
@@ -1375,7 +1375,7 @@ fun ExpressiveShortcutsSection(
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Pin frequent locations",
+                        text = stringResource(R.string.home_pin_frequent),
                         fontFamily = LocalAppFont.current,
                         fontSize = 14.sp,
                         fontWeight = FontWeight.SemiBold,
@@ -1384,7 +1384,7 @@ fun ExpressiveShortcutsSection(
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = "Use Pin in Browse or ⋮ on any folder, file, or remote share",
+                        text = stringResource(R.string.home_pin_hint),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
                         color = colors.muted,
@@ -1488,7 +1488,7 @@ private fun HomeShortcutCard(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Close,
-                        contentDescription = "Unpin ${shortcut.name}",
+                        contentDescription = stringResource(R.string.home_unpin_fmt, shortcut.name),
                         tint = colors.muted,
                         modifier = Modifier.size(13.dp)
                     )
