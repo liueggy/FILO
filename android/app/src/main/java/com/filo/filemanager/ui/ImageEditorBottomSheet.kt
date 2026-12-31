@@ -7,7 +7,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.os.Build
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -34,6 +33,7 @@ import androidx.compose.ui.unit.sp
 import com.filo.filemanager.ui.expressive.ExpressiveTheme
 import com.filo.filemanager.ui.theme.LocalAppFont
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -81,6 +81,8 @@ fun ImageEditorBottomSheet(
     }
     var quality by remember { mutableFloatStateOf(90f) }
     var saving by remember { mutableStateOf(false) }
+    var bannerMessage by remember { mutableStateOf<String?>(null) }
+    var bannerIsError by remember { mutableStateOf(false) }
 
     LaunchedEffect(sourceFile.absolutePath) {
         basePreview = withContext(Dispatchers.IO) {
@@ -125,6 +127,12 @@ fun ImageEditorBottomSheet(
                 )
                 if (saving) ExpressiveCircularLoader(size = 20.dp, color = colors.accent)
             }
+
+            SheetStatusBanner(
+                message = bannerMessage,
+                isError = bannerIsError,
+                onDismiss = { bannerMessage = null }
+            )
 
             Box(
                 modifier = Modifier
@@ -175,6 +183,7 @@ fun ImageEditorBottomSheet(
                         fontSize = 12.sp,
                         fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
                         color = if (sel) colors.accent else colors.text,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         modifier = Modifier
                             .clip(RoundedCornerShape(50))
                             .background(if (sel) colors.accent.copy(alpha = 0.16f) else colors.card)
@@ -207,7 +216,13 @@ fun ImageEditorBottomSheet(
             if (outputFormat != ImageOutputFormat.PNG) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(stringResource(R.string.img_compression_quality), fontSize = 12.sp, color = colors.muted)
-                    Text("${quality.roundToInt()}%", fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
+                    Text(
+                        "${quality.roundToInt()}%",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.text,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                    )
                 }
                 Slider(value = quality, onValueChange = { quality = it }, valueRange = 20f..100f)
             }
@@ -217,6 +232,7 @@ fun ImageEditorBottomSheet(
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {
                     saving = true
+                    bannerMessage = null
                     scope.launch {
                         val saved = withContext(Dispatchers.IO) {
                             runCatching {
@@ -246,11 +262,14 @@ fun ImageEditorBottomSheet(
                         }
                         saving = false
                         saved.onSuccess {
-                            Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                            bannerIsError = false
+                            bannerMessage = "Saved ${it.name}"
                             onSaved(it)
+                            delay(900L)
                             onDismiss()
                         }.onFailure {
-                            Toast.makeText(context, it.localizedMessage ?: "Save failed", Toast.LENGTH_SHORT).show()
+                            bannerIsError = true
+                            bannerMessage = it.localizedMessage ?: "Save failed"
                         }
                     }
                 }

@@ -5,9 +5,14 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Environment
 import android.provider.OpenableColumns
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,6 +49,7 @@ import com.filo.filemanager.ui.expressive.ExpressiveColors
 import com.filo.filemanager.ui.expressive.ExpressiveTheme
 import com.filo.filemanager.ui.theme.LocalAppFont
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -96,6 +102,13 @@ fun PowerToolsHubSheet(
     var zipPassword by remember { mutableStateOf("") }
     var zipBusy by remember { mutableStateOf(false) }
 
+    var bannerMessage by remember { mutableStateOf<String?>(null) }
+    var bannerIsError by remember { mutableStateOf(false) }
+    val showBanner: (String, Boolean) -> Unit = { msg, isErr ->
+        bannerIsError = isErr
+        bannerMessage = msg
+    }
+
     val zipFilesPicker = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenMultipleDocuments()
     ) { uris ->
@@ -124,17 +137,9 @@ fun PowerToolsHubSheet(
                 }
                 zipBusy = false
                 res.onSuccess {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.power_ext_zip_created_fmt, it.name),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    showBanner(context.getString(R.string.power_ext_zip_created_fmt, it.name), false)
                 }.onFailure {
-                    Toast.makeText(
-                        context,
-                        it.localizedMessage ?: context.getString(R.string.power_ext_zip_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showBanner(it.localizedMessage ?: context.getString(R.string.power_ext_zip_failed), true)
                 }
             }
         }
@@ -147,17 +152,9 @@ fun PowerToolsHubSheet(
             scope.launch {
                 val res = PdfToolsHelper.imagesToPdf(context, uris, "filo_images")
                 res.onSuccess {
-                    Toast.makeText(
-                        context,
-                        context.getString(R.string.power_ext_pdf_saved_fmt, it.name),
-                        Toast.LENGTH_LONG
-                    ).show()
+                    showBanner(context.getString(R.string.power_ext_pdf_saved_fmt, it.name), false)
                 }.onFailure {
-                    Toast.makeText(
-                        context,
-                        it.localizedMessage ?: context.getString(R.string.power_ext_pdf_failed),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    showBanner(it.localizedMessage ?: context.getString(R.string.power_ext_pdf_failed), true)
                 }
             }
         }
@@ -195,6 +192,12 @@ fun PowerToolsHubSheet(
                     color = colors.text
                 )
             }
+
+            SheetStatusBanner(
+                message = bannerMessage,
+                isError = bannerIsError,
+                onDismiss = { bannerMessage = null }
+            )
 
             when (page) {
                 PowerToolPage.MENU -> {
@@ -271,13 +274,20 @@ fun PowerToolsHubSheet(
                             )
                         }
                         if (serverRunning) {
-                            Text(url, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = colors.text)
+                            Text(
+                                url,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 15.sp,
+                                color = colors.text,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                            )
                             Text(
                                 stringResource(R.string.power_pin_fmt, serverPin),
                                 fontFamily = FontFamily.Monospace,
                                 fontSize = 18.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = colors.accent
+                                color = colors.accent,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                             )
                             Row(
                                 modifier = Modifier
@@ -287,21 +297,13 @@ fun PowerToolsHubSheet(
                             ) {
                                 OutlinedButton(onClick = {
                                     clipboard.setText(AnnotatedString(url))
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.power_ext_wifi_url_copied),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    showBanner(context.getString(R.string.power_ext_wifi_url_copied), false)
                                 }) {
                                     Text(stringResource(R.string.power_copy_address), fontSize = 12.sp)
                                 }
                                 OutlinedButton(onClick = {
                                     clipboard.setText(AnnotatedString(serverPin))
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.power_ext_wifi_pin_copied),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    showBanner(context.getString(R.string.power_ext_wifi_pin_copied), false)
                                 }) {
                                     Text(stringResource(R.string.power_ext_wifi_copy_pin), fontSize = 12.sp)
                                 }
@@ -323,7 +325,12 @@ fun PowerToolsHubSheet(
                                 }
                             }
                         } else {
-                            Text(stringResource(R.string.power_wifi_hint), fontSize = 12.5.sp, color = colors.muted)
+                            Text(
+                                stringResource(R.string.power_wifi_hint),
+                                fontSize = 12.5.sp,
+                                lineHeight = 18.sp,
+                                color = colors.muted
+                            )
                         }
                     }
                     Button(
@@ -342,14 +349,13 @@ fun PowerToolsHubSheet(
                                     serverRunning = true
                                     serverPin = srv.pin
                                 }.onFailure {
-                                    Toast.makeText(
-                                        context,
+                                    showBanner(
                                         context.getString(
                                             R.string.power_ext_wifi_start_error_fmt,
                                             it.message.orEmpty()
                                         ),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                        true
+                                    )
                                 }
                             }
                         }
@@ -378,11 +384,7 @@ fun PowerToolsHubSheet(
                                 syncWifiOnly = next
                                 syncPrefs.edit().putBoolean(KEY_SYNC_WIFI_ONLY, next).apply()
                                 FolderSyncWorker.schedulePeriodicSync(context, 24L, next, syncRequireCharging)
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.power_ext_sync_constraints_updated),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showBanner(context.getString(R.string.power_ext_sync_constraints_updated), false)
                             },
                             label = { Text(stringResource(R.string.sync_ext_schedule_wifi_only)) }
                         )
@@ -393,11 +395,7 @@ fun PowerToolsHubSheet(
                                 syncRequireCharging = next
                                 syncPrefs.edit().putBoolean(KEY_SYNC_REQUIRE_CHARGING, next).apply()
                                 FolderSyncWorker.schedulePeriodicSync(context, 24L, syncWifiOnly, next)
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.power_ext_sync_constraints_updated),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showBanner(context.getString(R.string.power_ext_sync_constraints_updated), false)
                             },
                             label = { Text(stringResource(R.string.sync_ext_schedule_charging)) }
                         )
@@ -416,21 +414,28 @@ fun PowerToolsHubSheet(
                                 Text(rule.name, fontWeight = FontWeight.SemiBold, color = colors.text)
                                 Text(
                                     stringResource(scheduleLabelRes(rule.schedule)),
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     color = colors.accent
                                 )
                             }
-                            Text("${rule.sourcePath} → ${rule.destPath}", fontSize = 11.sp, color = colors.muted)
+                            Text(
+                                "${rule.sourcePath} → ${rule.destPath}",
+                                fontSize = 12.sp,
+                                lineHeight = 16.5.sp,
+                                color = colors.muted
+                            )
                             Text(
                                 stringResource(strategyLabelRes(rule.conflictStrategy)),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 color = colors.muted
                             )
                             if (rule.lastSummary.isNotBlank()) {
                                 Text(
                                     stringResource(R.string.power_last_sync_fmt, rule.lastSummary),
-                                    fontSize = 11.sp,
-                                    color = ExpressiveColors.OrionGreen
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.5.sp,
+                                    color = ExpressiveColors.OrionGreen,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                                 )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -439,11 +444,10 @@ fun PowerToolsHubSheet(
                                     scope.launch {
                                         val report = FolderSyncEngine.runSync(rule, dryRun = true)
                                         syncBusy = false
-                                        Toast.makeText(
-                                            context,
+                                        showBanner(
                                             context.getString(R.string.power_ext_sync_preview_fmt, report.summary()),
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                            false
+                                        )
                                     }
                                 }) { Text(stringResource(R.string.preview), fontSize = 12.sp) }
                                 Button(enabled = !syncBusy, onClick = {
@@ -460,11 +464,10 @@ fun PowerToolsHubSheet(
                                         FolderSyncEngine.saveRules(context, updated)
                                         syncHistory = FolderSyncEngine.getHistory(context)
                                         syncBusy = false
-                                        Toast.makeText(
-                                            context,
+                                        showBanner(
                                             context.getString(R.string.power_ext_sync_synced_fmt, report.summary()),
-                                            Toast.LENGTH_LONG
-                                        ).show()
+                                            report.errors > 0
+                                        )
                                     }
                                 }) { Text(stringResource(R.string.power_sync_now), fontSize = 12.sp) }
                                 TextButton(onClick = {
@@ -550,11 +553,7 @@ fun PowerToolsHubSheet(
                                 )
                                 syncRules = updated
                                 FolderSyncEngine.saveRules(context, updated)
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.power_ext_sync_rule_saved),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showBanner(context.getString(R.string.power_ext_sync_rule_saved), false)
                             }
                         }
                     ) { Text(stringResource(R.string.power_save_rule)) }
@@ -575,11 +574,7 @@ fun PowerToolsHubSheet(
                             TextButton(onClick = {
                                 FolderSyncEngine.clearHistory(context)
                                 syncHistory = emptyList()
-                                Toast.makeText(
-                                    context,
-                                    context.getString(R.string.power_ext_sync_history_cleared),
-                                    Toast.LENGTH_SHORT
-                                ).show()
+                                showBanner(context.getString(R.string.power_ext_sync_history_cleared), false)
                             }) {
                                 Text(stringResource(R.string.sync_ext_history_clear), fontSize = 12.sp)
                             }
@@ -620,14 +615,17 @@ fun PowerToolsHubSheet(
                                     Spacer(Modifier.width(8.dp))
                                     Text(
                                         formatter.format(Date(entry.timestampMs)),
-                                        fontSize = 10.5.sp,
-                                        color = colors.muted
+                                        fontSize = 12.sp,
+                                        color = colors.muted,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                                     )
                                 }
                                 Text(
                                     entry.summary,
-                                    fontSize = 11.sp,
-                                    color = if (entry.errors > 0) ExpressiveColors.OrionRose else ExpressiveColors.OrionGreen
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.5.sp,
+                                    color = if (entry.errors > 0) ExpressiveColors.OrionRose else ExpressiveColors.OrionGreen,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                                 )
                             }
                         }
@@ -655,6 +653,56 @@ fun PowerToolsHubSheet(
                 }
             }
             Spacer(modifier = Modifier.height(14.dp))
+        }
+    }
+}
+
+@Composable
+internal fun SheetStatusBanner(
+    message: String?,
+    isError: Boolean = false,
+    onDismiss: () -> Unit = {}
+) {
+    val colors = ExpressiveTheme.colors
+    LaunchedEffect(message, isError) {
+        if (message != null) {
+            delay(2800L)
+            onDismiss()
+        }
+    }
+    AnimatedVisibility(
+        visible = message != null,
+        enter = fadeIn(tween(180)) + expandVertically(tween(220)),
+        exit = fadeOut(tween(180)) + shrinkVertically(tween(200))
+    ) {
+        if (message != null) {
+            val accent = if (isError) ExpressiveColors.OrionRose else ExpressiveColors.OrionGreen
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(accent.copy(alpha = 0.14f))
+                    .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(14.dp))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = if (isError) Icons.Outlined.ErrorOutline else Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = message,
+                    fontSize = 12.5.sp,
+                    lineHeight = 17.5.sp,
+                    fontFamily = LocalAppFont.current,
+                    color = colors.text,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                    modifier = Modifier.weight(1f)
+                )
+            }
         }
     }
 }
@@ -724,7 +772,14 @@ private fun PowerToolTile(
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalAppFont.current, color = colors.text)
-            Text(subtitle, fontSize = 12.sp, fontFamily = LocalAppFont.current, color = colors.muted)
+            Text(
+                subtitle,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                fontFamily = LocalAppFont.current,
+                color = colors.muted,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+            )
         }
         Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = colors.muted)
     }

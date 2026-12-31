@@ -3,7 +3,6 @@ package com.filo.filemanager.ui
 import androidx.compose.ui.res.stringResource
 import com.filo.filemanager.R
 
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
@@ -41,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import com.filo.filemanager.ui.expressive.ExpressiveColors
 import com.filo.filemanager.ui.expressive.ExpressiveTheme
 import com.filo.filemanager.ui.theme.LocalAppFont
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -61,6 +61,7 @@ fun PdfToolsBottomSheet(
     var tab by remember { mutableStateOf(PdfToolTab.MENU) }
     var busy by remember { mutableStateOf(false) }
     var statusMessage by remember { mutableStateOf<String?>(null) }
+    var statusIsError by remember { mutableStateOf(true) }
 
     var pageSpec by remember { mutableStateOf("${currentPage + 1}") }
     var deletePageSpec by remember { mutableStateOf("${currentPage + 1}") }
@@ -83,14 +84,18 @@ fun PdfToolsBottomSheet(
     ) { uris ->
         if (uris.isNotEmpty()) {
             busy = true
+            statusMessage = null
             scope.launch {
                 val res = PdfToolsHelper.mergePdfs(context, pdfFile, uris)
                 busy = false
                 res.onSuccess {
-                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                    statusIsError = false
+                    statusMessage = context.getString(R.string.pdf_ext_saved_fmt, it.name)
                     onCreatedPdf(it)
+                    delay(900L)
                     onDismiss()
                 }.onFailure {
+                    statusIsError = true
                     statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
                 }
             }
@@ -107,10 +112,13 @@ fun PdfToolsBottomSheet(
                 val res = PdfToolsHelper.imagesToPdf(context, uris, "filo_images")
                 busy = false
                 res.onSuccess {
-                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                    statusIsError = false
+                    statusMessage = context.getString(R.string.pdf_ext_saved_fmt, it.name)
                     onCreatedPdf(it)
+                    delay(900L)
                     onDismiss()
                 }.onFailure {
+                    statusIsError = true
                     statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_images_failed)
                 }
             }
@@ -153,15 +161,18 @@ fun PdfToolsBottomSheet(
                         fontSize = 18.sp,
                         fontWeight = FontWeight.SemiBold,
                         fontFamily = LocalAppFont.current,
-                        color = colors.text
+                        color = colors.text,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                 }
                 if (busy) ExpressiveCircularLoader(size = 20.dp, strokeWidth = 2.5.dp, color = colors.accent)
             }
 
-            statusMessage?.let { msg ->
-                Text(msg, color = ExpressiveColors.OrionRose, fontSize = 12.5.sp)
-            }
+            SheetStatusBanner(
+                message = statusMessage,
+                isError = statusIsError,
+                onDismiss = { statusMessage = null }
+            )
 
             when (tab) {
                 PdfToolTab.MENU -> {
@@ -207,7 +218,9 @@ fun PdfToolsBottomSheet(
                     Text(
                         text = stringResource(R.string.pdf_tools_reorder_hint_fmt, pageCount),
                         fontSize = 12.5.sp,
-                        color = colors.muted
+                        lineHeight = 17.5.sp,
+                        color = colors.muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                     OutlinedTextField(
                         value = pageSpec,
@@ -225,6 +238,7 @@ fun PdfToolsBottomSheet(
                             onClick = {
                                 val pages = PdfToolsHelper.parsePageRanges(pageSpec, pageCount)
                                 if (pages.isEmpty()) {
+                                    statusIsError = true
                                     statusMessage = "Enter at least one valid page number (1-$pageCount)."
                                     return@Button
                                 }
@@ -234,10 +248,15 @@ fun PdfToolsBottomSheet(
                                     val res = PdfToolsHelper.extractPages(context, pdfFile, pages)
                                     busy = false
                                     res.onSuccess {
-                                        Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                                        statusIsError = false
+                                        statusMessage = "Saved ${it.name}"
                                         onCreatedPdf(it)
+                                        delay(900L)
                                         onDismiss()
-                                    }.onFailure { statusMessage = it.localizedMessage ?: "Failed" }
+                                    }.onFailure {
+                                        statusIsError = true
+                                        statusMessage = it.localizedMessage ?: "Failed"
+                                    }
                                 }
                             }
                         ) {
@@ -250,8 +269,10 @@ fun PdfToolsBottomSheet(
                     Text(
                         text = stringResource(R.string.pdf_ext_delete_hint_fmt, pageCount),
                         fontSize = 12.5.sp,
+                        lineHeight = 17.5.sp,
                         fontFamily = LocalAppFont.current,
-                        color = colors.muted
+                        color = colors.muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                     OutlinedTextField(
                         value = deletePageSpec,
@@ -266,10 +287,12 @@ fun PdfToolsBottomSheet(
                         onClick = {
                             val pages = PdfToolsHelper.parsePageRanges(deletePageSpec, pageCount)
                             if (pages.isEmpty()) {
+                                statusIsError = true
                                 statusMessage = context.getString(R.string.pdf_ext_delete_invalid_fmt, pageCount)
                                 return@Button
                             }
                             if (pages.toSet().size >= pageCount) {
+                                statusIsError = true
                                 statusMessage = context.getString(R.string.pdf_ext_delete_all_error)
                                 return@Button
                             }
@@ -279,10 +302,13 @@ fun PdfToolsBottomSheet(
                                 val res = PdfToolsHelper.deletePages(context, pdfFile, pages)
                                 busy = false
                                 res.onSuccess {
-                                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                                    statusIsError = false
+                                    statusMessage = context.getString(R.string.pdf_ext_saved_fmt, it.name)
                                     onCreatedPdf(it)
+                                    delay(900L)
                                     onDismiss()
                                 }.onFailure {
+                                    statusIsError = true
                                     statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
                                 }
                             }
@@ -295,7 +321,12 @@ fun PdfToolsBottomSheet(
                 PdfToolTab.ROTATE -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Checkbox(checked = rotateCurrentOnly, onCheckedChange = { rotateCurrentOnly = it })
-                        Text(stringResource(R.string.pdf_tools_only_current_fmt, currentPage + 1), fontSize = 13.5.sp, color = colors.text)
+                        Text(
+                            stringResource(R.string.pdf_tools_only_current_fmt, currentPage + 1),
+                            fontSize = 13.5.sp,
+                            color = colors.text,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                        )
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                         listOf(90 to "90° CW", 180 to "180°", 270 to "90° CCW").forEach { (deg, label) ->
@@ -304,19 +335,29 @@ fun PdfToolsBottomSheet(
                                 modifier = Modifier.weight(1f),
                                 onClick = {
                                     busy = true
+                                    statusMessage = null
                                     scope.launch {
                                         val targets = if (rotateCurrentOnly) listOf(currentPage) else null
                                         val res = PdfToolsHelper.rotatePdfPages(context, pdfFile, deg, targets)
                                         busy = false
                                         res.onSuccess {
-                                            Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                                            statusIsError = false
+                                            statusMessage = context.getString(R.string.pdf_ext_saved_fmt, it.name)
                                             onCreatedPdf(it)
+                                            delay(900L)
                                             onDismiss()
-                                        }.onFailure { statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic) }
+                                        }.onFailure {
+                                            statusIsError = true
+                                            statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
+                                        }
                                     }
                                 }
                             ) {
-                                Text(label, fontSize = 12.sp)
+                                Text(
+                                    label,
+                                    fontSize = 12.sp,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+                                )
                             }
                         }
                     }
@@ -335,7 +376,8 @@ fun PdfToolsBottomSheet(
                         text = stringResource(R.string.pdf_ext_watermark_opacity_fmt, (watermarkOpacity * 100f).toInt()),
                         fontSize = 12.5.sp,
                         fontFamily = LocalAppFont.current,
-                        color = colors.muted
+                        color = colors.muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                     Slider(
                         value = watermarkOpacity,
@@ -346,7 +388,8 @@ fun PdfToolsBottomSheet(
                         text = stringResource(R.string.pdf_ext_watermark_size_fmt, watermarkFontSize.toInt()),
                         fontSize = 12.5.sp,
                         fontFamily = LocalAppFont.current,
-                        color = colors.muted
+                        color = colors.muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                     Slider(
                         value = watermarkFontSize,
@@ -358,6 +401,7 @@ fun PdfToolsBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             if (watermarkText.trim().isEmpty()) {
+                                statusIsError = true
                                 statusMessage = context.getString(R.string.pdf_ext_watermark_empty_error)
                                 return@Button
                             }
@@ -373,10 +417,13 @@ fun PdfToolsBottomSheet(
                                 )
                                 busy = false
                                 res.onSuccess {
-                                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                                    statusIsError = false
+                                    statusMessage = context.getString(R.string.pdf_ext_saved_fmt, it.name)
                                     onCreatedPdf(it)
+                                    delay(900L)
                                     onDismiss()
                                 }.onFailure {
+                                    statusIsError = true
                                     statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
                                 }
                             }
@@ -453,6 +500,7 @@ fun PdfToolsBottomSheet(
                                 stringResource(R.string.pdf_tools_draw_hint),
                                 color = Color.Gray,
                                 fontSize = 13.sp,
+                                lineHeight = 18.sp,
                                 modifier = Modifier.align(Alignment.Center)
                             )
                         }
@@ -478,6 +526,7 @@ fun PdfToolsBottomSheet(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             busy = true
+                            statusMessage = null
                             scope.launch {
                                 val res = PdfToolsHelper.stampInkOnPage(
                                     context = context,
@@ -489,10 +538,15 @@ fun PdfToolsBottomSheet(
                                 )
                                 busy = false
                                 res.onSuccess {
-                                    Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                                    statusIsError = false
+                                    statusMessage = "Saved ${it.name}"
                                     onCreatedPdf(it)
+                                    delay(900L)
                                     onDismiss()
-                                }.onFailure { statusMessage = it.localizedMessage ?: "Failed to stamp ink" }
+                                }.onFailure {
+                                    statusIsError = true
+                                    statusMessage = it.localizedMessage ?: "Failed to stamp ink"
+                                }
                             }
                         }
                     ) {
@@ -528,7 +582,7 @@ private fun PdfToolRow(
         Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(22.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(title, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, fontFamily = LocalAppFont.current, color = colors.text)
-            Text(subtitle, fontSize = 12.sp, fontFamily = LocalAppFont.current, color = colors.muted)
+            Text(subtitle, fontSize = 12.sp, lineHeight = 17.sp, fontFamily = LocalAppFont.current, color = colors.muted)
         }
         Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = colors.muted)
     }

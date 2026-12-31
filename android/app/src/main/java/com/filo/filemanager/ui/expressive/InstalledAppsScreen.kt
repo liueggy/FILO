@@ -539,6 +539,7 @@ fun InstalledAppsScreen(
                     fontFamily = LocalAppFont.current,
                     fontSize = 12.5.sp,
                     color = colors.muted,
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                     modifier = Modifier.padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
                 )
 
@@ -703,8 +704,10 @@ private fun InstalledAppRow(
                         Text(
                             text = stringResource(R.string.apps_system_badge),
                             fontFamily = LocalAppFont.current,
-                            fontSize = 10.sp,
+                            fontSize = 11.sp,
                             color = colors.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
                         )
                     }
@@ -717,12 +720,13 @@ private fun InstalledAppRow(
                 fontSize = 12.sp,
                 color = colors.muted,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
             )
             Text(
                 text = app.packageName,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 color = colors.muted.copy(alpha = 0.72f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -741,9 +745,11 @@ private fun InstalledAppRow(
                 Text(
                     text = stringResource(R.string.open),
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.accent
+                    color = colors.accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -827,10 +833,11 @@ private fun InstalledAppActionsSheet(
                     Text(
                         text = stringResource(R.string.apps_updated_meta_fmt, app.versionName, app.versionCode, formatSize(app.apkSizeBytes), updatedStr),
                         fontFamily = LocalAppFont.current,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         color = colors.muted.copy(alpha = 0.85f),
                         maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        overflow = TextOverflow.Ellipsis,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                 }
             }

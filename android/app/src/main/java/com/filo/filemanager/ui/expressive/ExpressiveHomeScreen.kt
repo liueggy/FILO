@@ -699,7 +699,8 @@ fun ExpressiveStorageCard(
                                 fontFamily = LocalAppFont.current,
                                 fontSize = 27.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = cardFg
+                                color = cardFg,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                             )
                             Text(
                                 text = stringResource(R.string.storage_gb_free).lowercase(),
@@ -717,7 +718,8 @@ fun ExpressiveStorageCard(
                             fontSize = 12.5.sp,
                             color = cardFg.copy(alpha = 0.8f),
                             maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
+                            overflow = TextOverflow.Ellipsis,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                         )
                         Spacer(modifier = Modifier.height(10.dp))
                         Box(
@@ -853,7 +855,8 @@ fun StorageDotsGauge(
             text = "$usedPercent%",
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
-            color = ExpressiveTokens.DarkInk
+            color = ExpressiveTokens.DarkInk,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
         )
     }
 }
@@ -984,11 +987,12 @@ private fun CategoryBlobTile(
             Text(
                 text = subtitle,
                 fontFamily = LocalAppFont.current,
-                fontSize = 10.5.sp,
+                fontSize = 11.sp,
                 color = colors.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
             )
         }
     }
@@ -1514,7 +1518,7 @@ private fun HomeShortcutCard(
                         }
                     },
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     color = colors.muted,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis

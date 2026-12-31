@@ -190,7 +190,7 @@ fun FolderAnalyzerScreen(
                 )
                 Text(
                     text = currentPath,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontFamily = LocalAppFont.current,
                     color = colors.muted,
                     maxLines = 1,
@@ -314,7 +314,8 @@ fun FolderAnalyzerScreen(
                             )
                             Text(
                                 text = stringResource(R.string.analyzer_ext_items_count_fmt, entries.size),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                 fontFamily = LocalAppFont.current,
                                 color = colors.muted
                             )
@@ -324,12 +325,13 @@ fun FolderAnalyzerScreen(
                                 text = formatBytesReadable(totalRawBytes),
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                 fontFamily = LocalAppFont.current,
                                 color = colors.text
                             )
                             Text(
                                 text = stringResource(R.string.analyzer_total_in_folder),
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
                                 fontFamily = LocalAppFont.current,
                                 color = colors.muted
                             )
@@ -386,7 +388,7 @@ fun FolderAnalyzerScreen(
                                 )
                                 Text(
                                     text = seg.label,
-                                    fontSize = 11.sp,
+                                    fontSize = 12.sp,
                                     fontFamily = LocalAppFont.current,
                                     color = colors.text,
                                     maxLines = 1,
@@ -395,7 +397,8 @@ fun FolderAnalyzerScreen(
                                 )
                                 Text(
                                     text = String.format(Locale.US, "%.1f%%", pct),
-                                    fontSize = 10.5.sp,
+                                    fontSize = 11.sp,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                     fontFamily = LocalAppFont.current,
                                     color = colors.muted
                                 )
@@ -435,7 +438,7 @@ fun FolderAnalyzerScreen(
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 8.dp, end = 16.dp, bottom = 32.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     itemsIndexed(sortedEntries, key = { _, e -> e.path }) { idx, entry ->
@@ -490,7 +493,8 @@ fun FolderAnalyzerScreen(
                                     if (entry.isDirectory) {
                                         Text(
                                             text = stringResource(R.string.analyzer_files_count_fmt, entry.fileCount),
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                             fontFamily = LocalAppFont.current,
                                             color = colors.muted
                                         )
@@ -501,13 +505,15 @@ fun FolderAnalyzerScreen(
                                         text = formatBytesReadable(entry.sizeBytes),
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                         fontFamily = LocalAppFont.current,
                                         color = colors.text
                                     )
                                     Text(
                                         text = String.format(Locale.US, "%.1f%%", ratio * 100f),
-                                        fontSize = 11.sp,
+                                        fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                         fontFamily = LocalAppFont.current,
                                         color = accent
                                     )

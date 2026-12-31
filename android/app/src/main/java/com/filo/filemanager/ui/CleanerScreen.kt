@@ -416,6 +416,7 @@ private fun OrionStorageOverview(
                             fontFamily = LocalAppFont.current,
                             fontSize = 34.sp,
                             fontWeight = FontWeight.SemiBold,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = colors.text
                         )
                         Spacer(modifier = Modifier.width(8.dp))
@@ -423,6 +424,7 @@ private fun OrionStorageOverview(
                             text = stringResource(R.string.cleaner_used_of_gb_fmt, totalGb),
                             fontFamily = LocalAppFont.current,
                             fontSize = 14.sp,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = colors.muted,
                             modifier = Modifier.padding(bottom = 5.dp)
                         )
@@ -503,7 +505,8 @@ private fun OrionStorageOverview(
                                         Text(
                                             text = formatFileSize(cat.sizeBytes),
                                             fontFamily = LocalAppFont.current,
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
+                                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                             color = colors.muted
                                         )
                                     }
@@ -756,8 +759,8 @@ private fun QuickTipRow(
             Text(
                 text = body,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.5.sp,
-                lineHeight = 16.sp,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
                 color = colors.muted
             )
         }
@@ -828,8 +831,9 @@ private fun OrionStorageCategoryCard(
                     Text(
                         text = "$pct%",
                         fontFamily = LocalAppFont.current,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Bold,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         color = tonalFg
                     )
                 }
@@ -853,6 +857,7 @@ private fun OrionStorageCategoryCard(
                 text = formatFileSize(item.sizeBytes),
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                 color = colors.muted
             )
 
@@ -880,7 +885,8 @@ private fun OrionStorageCategoryCard(
             Text(
                 text = stringResource(R.string.cleaner_ext_share_of_used, pct),
                 fontFamily = LocalAppFont.current,
-                fontSize = 10.5.sp,
+                fontSize = 12.sp,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                 color = colors.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -913,7 +919,7 @@ fun CategoryDetailView(
 
     LazyVerticalGrid(
         columns = GridCells.Fixed(gridColumns),
-        contentPadding = PaddingValues(12.dp),
+        contentPadding = PaddingValues(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 96.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize()
@@ -982,7 +988,8 @@ fun CategoryDetailView(
                             Text(
                                 text = file.size,
                                 fontFamily = LocalAppFont.current,
-                                fontSize = 11.sp,
+                                fontSize = 12.sp,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                 color = colors.muted
                             )
                         }

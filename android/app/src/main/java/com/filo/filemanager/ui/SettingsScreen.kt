@@ -1609,7 +1609,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                         fontFamily = LocalAppFont.current,
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = colors.muted.copy(alpha = if (accentEnabled) 1f else 0.5f)
+                        color = colors.muted.copy(alpha = if (accentEnabled) 1f else 0.5f),
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                 }
             }
@@ -1655,7 +1656,8 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                     fontFamily = LocalAppFont.current,
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.accent.copy(alpha = if (brightnessEnabled) 1f else 0.45f)
+                    color = colors.accent.copy(alpha = if (brightnessEnabled) 1f else 0.45f),
+                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                 )
             }
             ExpressiveSlider(
@@ -1795,11 +1797,12 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                         }
                         Text(
                             text = shapeType.label,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
                             fontFamily = LocalAppFont.current,
                             color = if (isSelected) colors.text else colors.muted,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
                 }
@@ -1901,7 +1904,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(stringResource(R.string.settings_title_text_scale), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-                Text("%.2fx".format(state.mainTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text("%.2fx".format(state.mainTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
             }
             ExpressiveSlider(
                 value = state.mainTextScale.coerceIn(0.85f, 1.25f),
@@ -1925,7 +1928,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(stringResource(R.string.settings_subtitle_text_scale), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-                Text("%.2fx".format(state.subTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text("%.2fx".format(state.subTextScale), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
             }
             ExpressiveSlider(
                 value = state.subTextScale.coerceIn(0.85f, 1.25f),
@@ -1982,7 +1985,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(stringResource(R.string.settings_corner_roundness), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-                Text("${(state.cornerRoundness * 100).toInt()}%", fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text("${(state.cornerRoundness * 100).toInt()}%", fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.CropSquare, contentDescription = null, tint = colors.muted, modifier = Modifier.size(18.dp))
@@ -2043,7 +2046,7 @@ private fun SettingsThemeContent(state: AppState, onAction: (AppAction) -> Unit)
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(stringResource(R.string.settings_grid_columns), fontFamily = LocalAppFont.current, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = colors.text)
-                Text(stringResource(R.string.settings_columns_count_fmt, state.gridColumns), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent)
+                Text(stringResource(R.string.settings_columns_count_fmt, state.gridColumns), fontFamily = LocalAppFont.current, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = colors.accent, style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"))
             }
             ExpressiveSlider(
                 value = state.gridColumns.toFloat(),
@@ -2268,9 +2271,11 @@ private fun DisabledReasonBanner(
                 Text(
                     text = actionLabel,
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
-                    color = colors.accent
+                    color = colors.accent,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
             }
         }
@@ -2640,7 +2645,8 @@ private fun SettingsNearbyShareContent(
                 Text(
                     text = stringResource(R.string.settings_device_visible_sub),
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 16.5.sp,
                     color = colors.muted
                 )
             }
@@ -2669,7 +2675,8 @@ private fun SettingsNearbyShareContent(
             Text(
                 text = stringResource(R.string.settings_received_location_sub),
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.5.sp,
                 color = colors.muted
             )
             Spacer(modifier = Modifier.height(12.dp))
@@ -3155,7 +3162,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                 Text(
                     text = stringResource(R.string.settings_creator_developer),
                     fontFamily = LocalAppFont.current,
-                    fontSize = 10.5.sp,
+                    fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.8.sp,
                     color = devFg
@@ -3202,7 +3209,7 @@ private fun SettingsAboutContent(onAction: (AppAction) -> Unit) {
                     Text(
                         text = "Kotlin · Jetpack Compose · Material 3",
                         fontFamily = LocalAppFont.current,
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         color = colors.muted
                     )
                 }
@@ -3467,8 +3474,10 @@ private fun AboutEssentialTile(
             Text(
                 text = label,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.5.sp,
-                color = fg.copy(alpha = 0.78f)
+                fontSize = 12.sp,
+                color = fg.copy(alpha = 0.78f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = value,
@@ -3482,7 +3491,8 @@ private fun AboutEssentialTile(
             Text(
                 text = detail,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.5.sp,
                 color = fg.copy(alpha = 0.78f),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -3534,7 +3544,8 @@ private fun AboutActionRow(
             Text(
                 text = subtitle,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.5.sp,
                 color = colors.muted,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis

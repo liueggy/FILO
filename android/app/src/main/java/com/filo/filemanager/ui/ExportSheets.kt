@@ -481,7 +481,8 @@ fun PdfExportBottomSheet(
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold,
-                                        color = colors.accent
+                                        color = colors.accent,
+                                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                                     )
                                 }
                                 Slider(
@@ -851,7 +852,8 @@ fun ImageExportBottomSheet(
                                     fontFamily = LocalAppFont.current,
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = colors.accent
+                                    color = colors.accent,
+                                    style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                                 )
                             }
                             Slider(
@@ -875,7 +877,9 @@ fun ImageExportBottomSheet(
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 13.5.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = colors.text
+                                        color = colors.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = if (preserveExif) {
@@ -884,7 +888,8 @@ fun ImageExportBottomSheet(
                                             "Remove EXIF tags for privacy"
                                         },
                                         fontFamily = LocalAppFont.current,
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.5.sp,
                                         color = colors.muted
                                     )
                                 }
@@ -904,7 +909,9 @@ fun ImageExportBottomSheet(
                             fontSize = 11.sp,
                             fontWeight = FontWeight.SemiBold,
                             letterSpacing = 0.6.sp,
-                            color = colors.muted
+                            color = colors.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                         val options = PdfPageSizeOption.entries
                         options.forEachIndexed { idx, opt ->
@@ -925,12 +932,15 @@ fun ImageExportBottomSheet(
                                         fontFamily = LocalAppFont.current,
                                         fontSize = 14.sp,
                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium,
-                                        color = if (isSelected) colors.ink else colors.text
+                                        color = if (isSelected) colors.ink else colors.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
                                         text = opt.subtitle,
                                         fontFamily = LocalAppFont.current,
-                                        fontSize = 11.5.sp,
+                                        fontSize = 12.sp,
+                                        lineHeight = 16.5.sp,
                                         color = if (isSelected) colors.ink.copy(alpha = 0.8f) else colors.muted
                                     )
                                 }

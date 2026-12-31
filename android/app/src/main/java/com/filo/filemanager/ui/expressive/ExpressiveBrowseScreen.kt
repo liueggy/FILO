@@ -320,7 +320,7 @@ fun ExpressiveBrowseScreen(
             onFilterChange = { smartFilter = it },
             onSavePreset = {
                 SmartSearchHelper.saveFilter(smartSearchContext, smartFilter)
-                android.widget.Toast.makeText(smartSearchContext, "Search filter saved", android.widget.Toast.LENGTH_SHORT).show()
+                onAction(AppAction.ShowToast("Search filter saved"))
             }
         )
 
@@ -424,10 +424,11 @@ fun ExpressiveBrowseScreen(
                         Text(
                             text = if (isCurrentLocationPinned) "Pinned" else "Pin",
                             fontFamily = LocalAppFont.current,
-                            fontSize = 11.5.sp,
+                            fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
                             color = if (isCurrentLocationPinned) colors.ink else colors.text,
-                            maxLines = 1
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
 
@@ -435,7 +436,8 @@ fun ExpressiveBrowseScreen(
                         text = stringResource(R.string.browse_items_count_fmt, state.files.size),
                         fontFamily = LocalAppFont.current,
                         fontSize = 12.sp,
-                        color = colors.muted
+                        color = colors.muted,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
                     )
                 }
             }
@@ -1202,7 +1204,7 @@ private fun BrowseAddStorageTile(
         Spacer(modifier = Modifier.height(7.dp))
         Text(
             text = option.name,
-            fontSize = 11.5.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Medium,
             fontFamily = LocalAppFont.current,
             color = colors.text,
@@ -1647,9 +1649,11 @@ internal fun SortBottomSheet(
                             Text(
                                 text = stringResource(R.string.browse_reset_folder_override),
                                 fontFamily = LocalAppFont.current,
-                                fontSize = 11.5.sp,
+                                fontSize = 12.sp,
                                 fontWeight = FontWeight.SemiBold,
-                                color = colors.accent
+                                color = colors.accent,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
                         }
                     }
@@ -1807,7 +1811,8 @@ internal fun SortBottomSheet(
                                 Text(
                                     text = sub,
                                     fontFamily = LocalAppFont.current,
-                                    fontSize = 11.5.sp,
+                                    fontSize = 12.sp,
+                                    lineHeight = 16.sp,
                                     color = colors.muted,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis

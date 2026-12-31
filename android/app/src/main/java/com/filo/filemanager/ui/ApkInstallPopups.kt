@@ -180,7 +180,8 @@ fun SingleApkInstallPopup(
                 Text(
                     text = footerMessage,
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 16.5.sp,
                     fontWeight = FontWeight.Medium,
                     color = ExpressiveColors.OrionRose
                 )
@@ -233,12 +234,15 @@ fun InstallRow(
                 fontFamily = LocalAppFont.current,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.Medium,
-                color = colors.text.copy(alpha = alpha)
+                color = colors.text.copy(alpha = alpha),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             Text(
                 text = subtitle,
                 fontFamily = LocalAppFont.current,
-                fontSize = 11.5.sp,
+                fontSize = 12.sp,
+                lineHeight = 16.5.sp,
                 color = colors.muted.copy(alpha = alpha)
             )
         }
@@ -293,7 +297,9 @@ fun BatchCountPill(text: String, isCoral: Boolean, showLock: Boolean = false, co
                 color = textColor,
                 fontFamily = LocalAppFont.current,
                 fontSize = 11.sp,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.SemiBold,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1
             )
         }
         if (showLock) {
@@ -344,6 +350,9 @@ fun BatchApkInstallPopup(
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.7.sp,
             color = colors.muted,
+            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)
         )
         HorizontalDivider(color = colors.line.copy(alpha = colors.lineAlpha * 0.7f), thickness = 1.dp)
@@ -391,7 +400,8 @@ fun BatchApkInstallPopup(
                 Text(
                     text = stringResource(R.string.apk_shizuku_not_connected),
                     fontFamily = LocalAppFont.current,
-                    fontSize = 11.5.sp,
+                    fontSize = 12.sp,
+                    lineHeight = 16.5.sp,
                     color = ExpressiveColors.OrionRose
                 )
             }
@@ -518,7 +528,14 @@ fun BatchInstallSheet(
                     shape = CircleShape,
                     colors = ButtonDefaults.buttonColors(containerColor = colors.accent, contentColor = colors.ink)
                 ) {
-                    Text(stringResource(R.string.apk_install_count_fmt, fileCount), fontFamily = LocalAppFont.current, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        text = stringResource(R.string.apk_install_count_fmt, fileCount),
+                        fontFamily = LocalAppFont.current,
+                        fontWeight = FontWeight.SemiBold,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
         }
@@ -576,7 +593,10 @@ fun BatchApkRow(
                 text = apk.versionTransition,
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.sp,
-                color = colors.muted
+                color = colors.muted,
+                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
             if (apk.note != null) {
                 Spacer(modifier = Modifier.height(4.dp))
@@ -590,9 +610,11 @@ fun BatchApkRow(
                     Text(
                         text = apk.note,
                         fontFamily = LocalAppFont.current,
-                        fontSize = 10.5.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.SemiBold,
-                        color = noteFg
+                        color = noteFg,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 }
             }

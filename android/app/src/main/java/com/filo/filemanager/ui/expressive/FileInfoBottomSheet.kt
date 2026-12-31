@@ -3,8 +3,11 @@ package com.filo.filemanager.ui.expressive
 import androidx.compose.ui.res.stringResource
 import com.filo.filemanager.R
 
-import android.widget.Toast
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -41,6 +44,7 @@ import com.filo.filemanager.FileDetails
 import com.filo.filemanager.FileItem
 import com.filo.filemanager.ui.ExpressiveCircularLoader
 import com.filo.filemanager.ui.theme.LocalAppFont
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -115,6 +119,7 @@ fun FileInfoBottomSheet(
                     Text(
                         text = if (file.type == "folder") "Folder" else file.size,
                         fontSize = 12.5.sp,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         fontFamily = LocalAppFont.current,
                         color = colors.muted
                     )
@@ -268,6 +273,7 @@ fun FileInfoBottomSheet(
                                 text = value,
                                 fontSize = 13.5.sp,
                                 fontWeight = FontWeight.Medium,
+                                style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                                 fontFamily = LocalAppFont.current,
                                 color = colors.text,
                                 textAlign = TextAlign.End,
@@ -330,6 +336,7 @@ private fun FileExifSection(path: String) {
     var loaded by remember(path) { mutableStateOf(false) }
     var expanded by remember(path) { mutableStateOf(false) }
     var stripping by remember { mutableStateOf(false) }
+    var feedbackMessage by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(path) {
         exif = FileMetadataUtils.readExifMetadata(path)
@@ -377,7 +384,7 @@ private fun FileExifSection(path: String) {
                 if (meta.hasGps) {
                     Text(
                         text = "GPS",
-                        fontSize = 10.sp,
+                        fontSize = 11.sp,
                         fontWeight = FontWeight.Bold,
                         color = ExpressiveColors.OrionRose,
                         modifier = Modifier
@@ -407,6 +414,7 @@ private fun FileExifSection(path: String) {
                             v,
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Medium,
+                            style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                             color = if (k.startsWith(stringResource(R.string.location))) ExpressiveColors.OrionRose else colors.text,
                             fontFamily = LocalAppFont.current,
                             textAlign = TextAlign.End
@@ -423,7 +431,7 @@ private fun FileExifSection(path: String) {
                                     val ok = FileMetadataUtils.shareWithoutLocation(context, path)
                                     stripping = false
                                     if (!ok) {
-                                        Toast.makeText(context, "Could not strip EXIF metadata", Toast.LENGTH_SHORT).show()
+                                        feedbackMessage = "Could not strip EXIF metadata"
                                     }
                                 }
                             }
@@ -440,6 +448,11 @@ private fun FileExifSection(path: String) {
                         )
                     }
                 }
+                InlineFeedbackPill(
+                    message = feedbackMessage,
+                    isError = true,
+                    onDismiss = { feedbackMessage = null }
+                )
             }
         }
     }
@@ -448,12 +461,12 @@ private fun FileExifSection(path: String) {
 @Composable
 private fun FileChecksumSection(path: String) {
     val colors = ExpressiveTheme.colors
-    val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
     var checksums by remember(path) { mutableStateOf<FileChecksums?>(null) }
     var computing by remember(path) { mutableStateOf(false) }
     var compareInput by remember(path) { mutableStateOf("") }
+    var feedbackMessage by remember { mutableStateOf<String?>(null) }
 
     Column(
         modifier = Modifier
@@ -522,7 +535,7 @@ private fun FileChecksumSection(path: String) {
                         .background(colors.container)
                         .clickable {
                             clipboard.setText(AnnotatedString(value))
-                            Toast.makeText(context, "$algo copied", Toast.LENGTH_SHORT).show()
+                            feedbackMessage = "$algo copied"
                         }
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
@@ -536,13 +549,20 @@ private fun FileChecksumSection(path: String) {
                     }
                     Text(
                         text = value,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         fontFamily = FontFamily.Monospace,
+                        style = LocalTextStyle.current.copy(fontFeatureSettings = "tnum"),
                         color = colors.text,
-                        lineHeight = 14.sp
+                        lineHeight = 16.sp
                     )
                 }
             }
+
+            InlineFeedbackPill(
+                message = feedbackMessage,
+                isError = false,
+                onDismiss = { feedbackMessage = null }
+            )
 
             val cleanCompare = compareInput.trim().lowercase()
             val matchedAlgo = when (cleanCompare) {
@@ -558,7 +578,11 @@ private fun FileChecksumSection(path: String) {
                 onValueChange = { compareInput = it },
                 placeholder = { Text(stringResource(R.string.info_paste_hash_hint), fontSize = 12.sp) },
                 singleLine = true,
-                textStyle = LocalTextStyle.current.copy(fontSize = 11.5.sp, fontFamily = FontFamily.Monospace),
+                textStyle = LocalTextStyle.current.copy(
+                    fontSize = 12.sp,
+                    fontFamily = FontFamily.Monospace,
+                    fontFeatureSettings = "tnum"
+                ),
                 trailingIcon = {
                     IconButton(onClick = {
                         compareInput = clipboard.getText()?.text?.trim().orEmpty()
@@ -583,12 +607,57 @@ private fun FileChecksumSection(path: String) {
                     )
                     Text(
                         text = if (isMatch) "Verified match ($matchedAlgo)" else "Mismatch — hash does not match MD5, SHA-1, or SHA-256",
-                        fontSize = 11.5.sp,
+                        fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
                         color = if (isMatch) ExpressiveColors.OrionGreen else ExpressiveColors.OrionRose
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun InlineFeedbackPill(
+    message: String?,
+    isError: Boolean,
+    onDismiss: () -> Unit
+) {
+    LaunchedEffect(message) {
+        if (message != null) {
+            delay(2400L)
+            onDismiss()
+        }
+    }
+    AnimatedVisibility(
+        visible = message != null,
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut()
+    ) {
+        val accent = if (isError) ExpressiveColors.OrionRose else ExpressiveColors.OrionGreen
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(12.dp))
+                .background(accent.copy(alpha = 0.14f))
+                .border(1.dp, accent.copy(alpha = 0.35f), RoundedCornerShape(12.dp))
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = if (isError) Icons.Filled.Error else Icons.Filled.CheckCircle,
+                contentDescription = null,
+                tint = accent,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = message.orEmpty(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                fontFamily = LocalAppFont.current,
+                color = accent
+            )
         }
     }
 }
