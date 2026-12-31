@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleaner_ext_health_healthy">空间充足</string>
+    <string name="cleaner_ext_health_moderate">空间适中</string>
+    <string name="cleaner_ext_health_low">空间紧张</string>
+    <string name="cleaner_ext_health_summary">可用空间状态：%1$s</string>
+    <string name="cleaner_ext_tips_title">快速清理建议</string>
+    <string name="cleaner_ext_tips_subtitle">保持存储空间整洁流畅的小习惯</string>
+    <string name="cleaner_ext_tip_large_title">检查大文件与视频</string>
+    <string name="cleaner_ext_tip_large_body">旧录像和电影通常能最快释放最多空间。</string>
+    <string name="cleaner_ext_tip_dupes_title">清理重复文件</string>
+    <string name="cleaner_ext_tip_dupes_body">备份或下载社交应用文件后建议检查重复项。</string>
+    <string name="cleaner_ext_tip_downloads_title">整理安装包与下载</string>
+    <string name="cleaner_ext_tip_downloads_body">已安装的 APK 安装包和旧压缩包通常可安全删除。</string>
+    <string name="cleaner_ext_share_of_used">占已用 %1$d%%</string>
+</resources>

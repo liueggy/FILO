@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analyzer_ext_distribution_title">空间占用分布</string>
+    <string name="analyzer_ext_other">其他</string>
+    <string name="analyzer_ext_sort_size">大小</string>
+    <string name="analyzer_ext_sort_name">名称</string>
+    <string name="analyzer_ext_sort_count">文件数</string>
+    <string name="analyzer_ext_empty_title">此文件夹为空</string>
+    <string name="analyzer_ext_empty_subtitle">这里没有找到任何文件或子文件夹。</string>
+    <string name="analyzer_ext_error_title">无法扫描此文件夹</string>
+    <string name="analyzer_ext_error_unreadable">目录不存在或无访问权限。</string>
+    <string name="analyzer_ext_retry">重试</string>
+    <string name="analyzer_ext_items_count_fmt">共 %1$d 项</string>
+</resources>

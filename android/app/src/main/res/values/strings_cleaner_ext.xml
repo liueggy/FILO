@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cleaner_ext_health_healthy">Healthy</string>
+    <string name="cleaner_ext_health_moderate">Moderate</string>
+    <string name="cleaner_ext_health_low">Low storage</string>
+    <string name="cleaner_ext_health_summary">Free space status: %1$s</string>
+    <string name="cleaner_ext_tips_title">Quick-clean tips</string>
+    <string name="cleaner_ext_tips_subtitle">Simple habits to keep storage fast and tidy</string>
+    <string name="cleaner_ext_tip_large_title">Review large files &amp; videos</string>
+    <string name="cleaner_ext_tip_large_body">Old recordings and movies usually free up the most space fastest.</string>
+    <string name="cleaner_ext_tip_dupes_title">Remove duplicate copies</string>
+    <string name="cleaner_ext_tip_dupes_body">Check duplicates after backups or messaging app downloads.</string>
+    <string name="cleaner_ext_tip_downloads_title">Tidy APKs &amp; downloads</string>
+    <string name="cleaner_ext_tip_downloads_body">Installed APK files and old archives can usually be deleted safely.</string>
+    <string name="cleaner_ext_share_of_used">%1$d%% of used</string>
+</resources>

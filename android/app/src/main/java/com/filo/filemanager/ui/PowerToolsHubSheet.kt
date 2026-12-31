@@ -1,17 +1,20 @@
 package com.filo.filemanager.ui
 
-import androidx.compose.ui.res.stringResource
-import com.filo.filemanager.R
-
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Environment
+import android.provider.OpenableColumns
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,12 +28,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.filo.filemanager.R
 import com.filo.filemanager.archive.EncryptedZipHelper
 import com.filo.filemanager.server.WifiFileServer
 import com.filo.filemanager.sync.*
@@ -42,8 +48,14 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import java.text.DateFormat
+import java.util.Date
 
 private enum class PowerToolPage { MENU, WIFI, SYNC, ENCRYPTED_ZIP }
+
+private const val SYNC_PREFS_NAME = "filo_folder_sync"
+private const val KEY_SYNC_WIFI_ONLY = "sync_wifi_only"
+private const val KEY_SYNC_REQUIRE_CHARGING = "sync_require_charging"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -55,6 +67,9 @@ fun PowerToolsHubSheet(
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     val scope = rememberCoroutineScope()
+    val syncPrefs = remember(context) {
+        context.getSharedPreferences(SYNC_PREFS_NAME, Context.MODE_PRIVATE)
+    }
 
     var page by remember { mutableStateOf(PowerToolPage.MENU) }
     var serverRunning by remember { mutableStateOf(WifiFileServer.currentInstance() != null) }
@@ -62,7 +77,10 @@ fun PowerToolsHubSheet(
     val localIp = remember(serverRunning) { WifiFileServer.getLocalIpAddress(context) }
 
     var syncRules by remember { mutableStateOf(FolderSyncEngine.loadRules(context)) }
-    var newRuleName by remember { mutableStateOf("Documents Backup") }
+    var syncHistory by remember { mutableStateOf(FolderSyncEngine.getHistory(context)) }
+    var syncWifiOnly by remember { mutableStateOf(syncPrefs.getBoolean(KEY_SYNC_WIFI_ONLY, false)) }
+    var syncRequireCharging by remember { mutableStateOf(syncPrefs.getBoolean(KEY_SYNC_REQUIRE_CHARGING, false)) }
+    var newRuleName by remember { mutableStateOf(context.getString(R.string.power_ext_sync_default_rule_name)) }
     var newRuleSrc by remember {
         mutableStateOf(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOCUMENTS).absolutePath)
     }
@@ -71,6 +89,7 @@ fun PowerToolsHubSheet(
     }
     var newRuleMode by remember { mutableStateOf(SyncMode.ONE_WAY) }
     var newRuleSchedule by remember { mutableStateOf(SyncSchedule.DAILY) }
+    var newRuleStrategy by remember { mutableStateOf(SyncConflictStrategy.KEEP_NEWEST) }
     var syncBusy by remember { mutableStateOf(false) }
 
     var zipName by remember { mutableStateOf("archive_${System.currentTimeMillis() % 10000}.zip") }
@@ -86,9 +105,11 @@ fun PowerToolsHubSheet(
                 val res = withContext(Dispatchers.IO) {
                     val tmpDir = File(context.cacheDir, "zip_stage_${System.currentTimeMillis()}").apply { mkdirs() }
                     try {
+                        val usedNames = HashSet<String>()
                         val files = uris.mapIndexedNotNull { idx, uri ->
-                            val name = "item_${idx + 1}"
-                            val f = File(tmpDir, name)
+                            val rawName = resolveDisplayName(context, uri) ?: "item_${idx + 1}"
+                            val safeName = sanitizeAndDeduplicateFileName(rawName, usedNames)
+                            val f = File(tmpDir, safeName)
                             context.contentResolver.openInputStream(uri)?.use { input ->
                                 FileOutputStream(f).use { output -> input.copyTo(output) }
                             }
@@ -103,9 +124,17 @@ fun PowerToolsHubSheet(
                 }
                 zipBusy = false
                 res.onSuccess {
-                    Toast.makeText(context, "Created ${it.name} in Downloads", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.power_ext_zip_created_fmt, it.name),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }.onFailure {
-                    Toast.makeText(context, it.localizedMessage ?: "ZIP failed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        it.localizedMessage ?: context.getString(R.string.power_ext_zip_failed),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -118,9 +147,17 @@ fun PowerToolsHubSheet(
             scope.launch {
                 val res = PdfToolsHelper.imagesToPdf(context, uris, "filo_images")
                 res.onSuccess {
-                    Toast.makeText(context, "Saved ${it.name} in Documents/FILO_PDF", Toast.LENGTH_LONG).show()
+                    Toast.makeText(
+                        context,
+                        context.getString(R.string.power_ext_pdf_saved_fmt, it.name),
+                        Toast.LENGTH_LONG
+                    ).show()
                 }.onFailure {
-                    Toast.makeText(context, it.localizedMessage ?: "Conversion failed", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        context,
+                        it.localizedMessage ?: context.getString(R.string.power_ext_pdf_failed),
+                        Toast.LENGTH_SHORT
+                    ).show()
                 }
             }
         }
@@ -147,10 +184,10 @@ fun PowerToolsHubSheet(
                 }
                 Text(
                     text = when (page) {
-                        PowerToolPage.MENU -> "Power Tools"
-                        PowerToolPage.WIFI -> "Wi-Fi File Server"
-                        PowerToolPage.SYNC -> "Folder Sync & Backup"
-                        PowerToolPage.ENCRYPTED_ZIP -> "Create Encrypted ZIP"
+                        PowerToolPage.MENU -> stringResource(R.string.power_ext_title_menu)
+                        PowerToolPage.WIFI -> stringResource(R.string.power_ext_title_wifi)
+                        PowerToolPage.SYNC -> stringResource(R.string.power_ext_title_sync)
+                        PowerToolPage.ENCRYPTED_ZIP -> stringResource(R.string.power_ext_title_zip)
                     },
                     fontSize = 18.sp,
                     fontWeight = FontWeight.SemiBold,
@@ -161,32 +198,44 @@ fun PowerToolsHubSheet(
 
             when (page) {
                 PowerToolPage.MENU -> {
-                    PowerToolTile(Icons.Outlined.PieChart, "Space Analyzer", "Treemap & largest-first folder drill-down", ExpressiveColors.OrionPurple) {
+                    PowerToolTile(
+                        Icons.Outlined.PieChart,
+                        stringResource(R.string.power_ext_analyzer_title),
+                        stringResource(R.string.power_ext_analyzer_subtitle),
+                        ExpressiveColors.OrionPurple
+                    ) {
                         onDismiss()
                         onOpenAnalyzer()
                     }
                     PowerToolTile(
                         Icons.Outlined.Wifi,
-                        "Wi-Fi File Server",
-                        if (serverRunning) "Running on ${localIp ?: "LAN"}:8080" else "Browse, upload & download from PC",
+                        stringResource(R.string.power_ext_wifi_title),
+                        if (serverRunning) {
+                            stringResource(R.string.power_ext_wifi_running_fmt, localIp ?: "LAN")
+                        } else {
+                            stringResource(R.string.power_ext_wifi_idle_subtitle)
+                        },
                         ExpressiveColors.OrionBlue
                     ) { page = PowerToolPage.WIFI }
                     PowerToolTile(
                         Icons.Outlined.Sync,
-                        "Scheduled Folder Sync",
-                        "${syncRules.size} backup rule(s) configured",
+                        stringResource(R.string.power_ext_sync_title),
+                        stringResource(R.string.power_ext_sync_rules_count_fmt, syncRules.size),
                         ExpressiveColors.OrionTeal
-                    ) { page = PowerToolPage.SYNC }
+                    ) {
+                        syncHistory = FolderSyncEngine.getHistory(context)
+                        page = PowerToolPage.SYNC
+                    }
                     PowerToolTile(
                         Icons.Outlined.Lock,
-                        "Create Encrypted ZIP",
-                        "Pack files with optional AES-256 password",
+                        stringResource(R.string.power_ext_zip_title),
+                        stringResource(R.string.power_ext_zip_subtitle),
                         ExpressiveColors.OrionAmber
                     ) { page = PowerToolPage.ENCRYPTED_ZIP }
                     PowerToolTile(
                         Icons.Outlined.PictureAsPdf,
-                        "Images to PDF",
-                        "Combine selected photos into one PDF",
+                        stringResource(R.string.power_ext_pdf_title),
+                        stringResource(R.string.power_ext_pdf_subtitle),
                         ExpressiveColors.OrionGreen
                     ) { imagesToPdfPicker.launch(arrayOf("image/*")) }
                 }
@@ -200,21 +249,78 @@ fun PowerToolsHubSheet(
                             .background(colors.card)
                             .border(1.dp, colors.line.copy(alpha = colors.lineAlpha), RoundedCornerShape(18.dp))
                             .padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = if (serverRunning) "Server Active" else "Server Stopped",
-                            fontWeight = FontWeight.SemiBold,
-                            color = if (serverRunning) ExpressiveColors.OrionGreen else colors.muted
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(10.dp)
+                                    .clip(CircleShape)
+                                    .background(if (serverRunning) ExpressiveColors.OrionGreen else colors.muted)
+                            )
+                            Text(
+                                text = stringResource(
+                                    if (serverRunning) R.string.power_ext_wifi_status_active
+                                    else R.string.power_ext_wifi_status_stopped
+                                ),
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (serverRunning) ExpressiveColors.OrionGreen else colors.muted
+                            )
+                        }
                         if (serverRunning) {
                             Text(url, fontFamily = FontFamily.Monospace, fontSize = 15.sp, color = colors.text)
-                            Text(stringResource(R.string.power_pin_fmt, serverPin), fontFamily = FontFamily.Monospace, fontSize = 18.sp, fontWeight = FontWeight.Bold, color = colors.accent)
-                            OutlinedButton(onClick = {
-                                clipboard.setText(AnnotatedString(url))
-                                Toast.makeText(context, "URL copied", Toast.LENGTH_SHORT).show()
-                            }) {
-                                Text(stringResource(R.string.power_copy_address))
+                            Text(
+                                stringResource(R.string.power_pin_fmt, serverPin),
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 18.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = colors.accent
+                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .horizontalScroll(rememberScrollState()),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                OutlinedButton(onClick = {
+                                    clipboard.setText(AnnotatedString(url))
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.power_ext_wifi_url_copied),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }) {
+                                    Text(stringResource(R.string.power_copy_address), fontSize = 12.sp)
+                                }
+                                OutlinedButton(onClick = {
+                                    clipboard.setText(AnnotatedString(serverPin))
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(R.string.power_ext_wifi_pin_copied),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }) {
+                                    Text(stringResource(R.string.power_ext_wifi_copy_pin), fontSize = 12.sp)
+                                }
+                                OutlinedButton(onClick = {
+                                    val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(
+                                            Intent.EXTRA_TEXT,
+                                            context.getString(R.string.power_ext_wifi_share_text, url, serverPin)
+                                        )
+                                    }
+                                    runCatching {
+                                        context.startActivity(Intent.createChooser(shareIntent, null))
+                                    }
+                                }) {
+                                    Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(stringResource(R.string.power_ext_wifi_share_url), fontSize = 12.sp)
+                                }
                             }
                         } else {
                             Text(stringResource(R.string.power_wifi_hint), fontSize = 12.5.sp, color = colors.muted)
@@ -236,16 +342,67 @@ fun PowerToolsHubSheet(
                                     serverRunning = true
                                     serverPin = srv.pin
                                 }.onFailure {
-                                    Toast.makeText(context, "Could not start server: ${it.message}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(
+                                            R.string.power_ext_wifi_start_error_fmt,
+                                            it.message.orEmpty()
+                                        ),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
                                 }
                             }
                         }
                     ) {
-                        Text(if (serverRunning) "Stop Server" else "Start Wi-Fi Server")
+                        Text(
+                            stringResource(
+                                if (serverRunning) R.string.power_ext_wifi_stop
+                                else R.string.power_ext_wifi_start
+                            )
+                        )
                     }
                 }
 
                 PowerToolPage.SYNC -> {
+                    // Schedule constraint toggles
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        FilterChip(
+                            selected = syncWifiOnly,
+                            onClick = {
+                                val next = !syncWifiOnly
+                                syncWifiOnly = next
+                                syncPrefs.edit().putBoolean(KEY_SYNC_WIFI_ONLY, next).apply()
+                                FolderSyncWorker.schedulePeriodicSync(context, 24L, next, syncRequireCharging)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.power_ext_sync_constraints_updated),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            label = { Text(stringResource(R.string.sync_ext_schedule_wifi_only)) }
+                        )
+                        FilterChip(
+                            selected = syncRequireCharging,
+                            onClick = {
+                                val next = !syncRequireCharging
+                                syncRequireCharging = next
+                                syncPrefs.edit().putBoolean(KEY_SYNC_REQUIRE_CHARGING, next).apply()
+                                FolderSyncWorker.schedulePeriodicSync(context, 24L, syncWifiOnly, next)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.power_ext_sync_constraints_updated),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            label = { Text(stringResource(R.string.sync_ext_schedule_charging)) }
+                        )
+                    }
+
                     syncRules.forEach { rule ->
                         Column(
                             modifier = Modifier
@@ -257,11 +414,24 @@ fun PowerToolsHubSheet(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Text(rule.name, fontWeight = FontWeight.SemiBold, color = colors.text)
-                                Text(rule.schedule.label, fontSize = 11.sp, color = colors.accent)
+                                Text(
+                                    stringResource(scheduleLabelRes(rule.schedule)),
+                                    fontSize = 11.sp,
+                                    color = colors.accent
+                                )
                             }
                             Text("${rule.sourcePath} → ${rule.destPath}", fontSize = 11.sp, color = colors.muted)
+                            Text(
+                                stringResource(strategyLabelRes(rule.conflictStrategy)),
+                                fontSize = 11.sp,
+                                color = colors.muted
+                            )
                             if (rule.lastSummary.isNotBlank()) {
-                                Text(stringResource(R.string.power_last_sync_fmt, rule.lastSummary), fontSize = 11.sp, color = ExpressiveColors.OrionGreen)
+                                Text(
+                                    stringResource(R.string.power_last_sync_fmt, rule.lastSummary),
+                                    fontSize = 11.sp,
+                                    color = ExpressiveColors.OrionGreen
+                                )
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 OutlinedButton(enabled = !syncBusy, onClick = {
@@ -269,20 +439,32 @@ fun PowerToolsHubSheet(
                                     scope.launch {
                                         val report = FolderSyncEngine.runSync(rule, dryRun = true)
                                         syncBusy = false
-                                        Toast.makeText(context, "Preview: ${report.summary()}", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.power_ext_sync_preview_fmt, report.summary()),
+                                            Toast.LENGTH_LONG
+                                        ).show()
                                     }
                                 }) { Text(stringResource(R.string.preview), fontSize = 12.sp) }
                                 Button(enabled = !syncBusy, onClick = {
                                     syncBusy = true
                                     scope.launch {
-                                        val report = FolderSyncEngine.runSync(rule, dryRun = false)
+                                        val report = FolderSyncEngine.runSync(context, rule, dryRun = false)
                                         val updated = syncRules.map {
-                                            if (it.id == rule.id) it.copy(lastSyncMs = System.currentTimeMillis(), lastSummary = report.summary()) else it
+                                            if (it.id == rule.id) it.copy(
+                                                lastSyncMs = System.currentTimeMillis(),
+                                                lastSummary = report.summary()
+                                            ) else it
                                         }
                                         syncRules = updated
                                         FolderSyncEngine.saveRules(context, updated)
+                                        syncHistory = FolderSyncEngine.getHistory(context)
                                         syncBusy = false
-                                        Toast.makeText(context, "Synced: ${report.summary()}", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(
+                                            context,
+                                            context.getString(R.string.power_ext_sync_synced_fmt, report.summary()),
+                                            Toast.LENGTH_LONG
+                                        ).show()
                                     }
                                 }) { Text(stringResource(R.string.power_sync_now), fontSize = 12.sp) }
                                 TextButton(onClick = {
@@ -299,33 +481,157 @@ fun PowerToolsHubSheet(
                     OutlinedTextField(value = newRuleName, onValueChange = { newRuleName = it }, label = { Text(stringResource(R.string.name)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = newRuleSrc, onValueChange = { newRuleSrc = it }, label = { Text(stringResource(R.string.power_source_folder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
                     OutlinedTextField(value = newRuleDst, onValueChange = { newRuleDst = it }, label = { Text(stringResource(R.string.power_dest_folder)) }, singleLine = true, modifier = Modifier.fillMaxWidth())
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
                         SyncMode.entries.forEach { m ->
-                            FilterChip(selected = newRuleMode == m, onClick = { newRuleMode = m }, label = { Text(if (m == SyncMode.ONE_WAY) "One-way" else "Mirror") })
+                            FilterChip(
+                                selected = newRuleMode == m,
+                                onClick = { newRuleMode = m },
+                                label = {
+                                    Text(
+                                        stringResource(
+                                            if (m == SyncMode.ONE_WAY) R.string.power_ext_sync_mode_one_way
+                                            else R.string.power_ext_sync_mode_mirror
+                                        )
+                                    )
+                                }
+                            )
                         }
                         FilterChip(
                             selected = newRuleSchedule == SyncSchedule.DAILY,
-                            onClick = { newRuleSchedule = if (newRuleSchedule == SyncSchedule.DAILY) SyncSchedule.WEEKLY else SyncSchedule.DAILY },
-                            label = { Text(newRuleSchedule.label) }
+                            onClick = {
+                                newRuleSchedule = if (newRuleSchedule == SyncSchedule.DAILY) SyncSchedule.WEEKLY else SyncSchedule.DAILY
+                            },
+                            label = { Text(stringResource(scheduleLabelRes(newRuleSchedule))) }
                         )
+                    }
+                    Text(
+                        stringResource(R.string.sync_ext_conflict_strategy),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = colors.muted
+                    )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SyncConflictStrategy.entries.forEach { strategy ->
+                            FilterChip(
+                                selected = newRuleStrategy == strategy,
+                                onClick = { newRuleStrategy = strategy },
+                                label = { Text(stringResource(strategyLabelRes(strategy)), fontSize = 12.sp) }
+                            )
+                        }
                     }
                     Button(
                         modifier = Modifier.fillMaxWidth(),
                         onClick = {
                             if (newRuleSrc.isNotBlank() && newRuleDst.isNotBlank()) {
+                                val legacyPolicy = when (newRuleStrategy) {
+                                    SyncConflictStrategy.OVERWRITE -> ConflictPolicy.OVERWRITE
+                                    SyncConflictStrategy.SKIP -> ConflictPolicy.SKIP_EXISTING
+                                    SyncConflictStrategy.KEEP_NEWEST,
+                                    SyncConflictStrategy.RENAME -> ConflictPolicy.KEEP_NEWER
+                                }
                                 val updated = syncRules + FolderSyncRule(
-                                    name = newRuleName.ifBlank { "Backup" },
+                                    name = newRuleName.ifBlank { context.getString(R.string.power_ext_sync_backup_fallback) },
                                     sourcePath = newRuleSrc.trim(),
                                     destPath = newRuleDst.trim(),
                                     mode = newRuleMode,
-                                    schedule = newRuleSchedule
+                                    conflictPolicy = legacyPolicy,
+                                    schedule = newRuleSchedule,
+                                    conflictStrategy = newRuleStrategy
                                 )
                                 syncRules = updated
                                 FolderSyncEngine.saveRules(context, updated)
-                                Toast.makeText(context, "Sync rule saved", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.power_ext_sync_rule_saved),
+                                    Toast.LENGTH_SHORT
+                                ).show()
                             }
                         }
                     ) { Text(stringResource(R.string.power_save_rule)) }
+
+                    HorizontalDivider()
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            stringResource(R.string.sync_ext_history_title),
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 13.5.sp,
+                            color = colors.text
+                        )
+                        if (syncHistory.isNotEmpty()) {
+                            TextButton(onClick = {
+                                FolderSyncEngine.clearHistory(context)
+                                syncHistory = emptyList()
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.power_ext_sync_history_cleared),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }) {
+                                Text(stringResource(R.string.sync_ext_history_clear), fontSize = 12.sp)
+                            }
+                        }
+                    }
+                    if (syncHistory.isEmpty()) {
+                        Text(
+                            stringResource(R.string.sync_ext_history_empty),
+                            fontSize = 12.sp,
+                            color = colors.muted
+                        )
+                    } else {
+                        val formatter = remember {
+                            DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT)
+                        }
+                        syncHistory.take(10).forEach { entry ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(colors.card)
+                                    .padding(10.dp),
+                                verticalArrangement = Arrangement.spacedBy(2.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween
+                                ) {
+                                    Text(
+                                        entry.ruleName,
+                                        fontSize = 12.5.sp,
+                                        fontWeight = FontWeight.Medium,
+                                        color = colors.text,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f)
+                                    )
+                                    Spacer(Modifier.width(8.dp))
+                                    Text(
+                                        formatter.format(Date(entry.timestampMs)),
+                                        fontSize = 10.5.sp,
+                                        color = colors.muted
+                                    )
+                                }
+                                Text(
+                                    entry.summary,
+                                    fontSize = 11.sp,
+                                    color = if (entry.errors > 0) ExpressiveColors.OrionRose else ExpressiveColors.OrionGreen
+                                )
+                            }
+                        }
+                    }
                 }
 
                 PowerToolPage.ENCRYPTED_ZIP -> {
@@ -350,6 +656,48 @@ fun PowerToolsHubSheet(
             }
             Spacer(modifier = Modifier.height(14.dp))
         }
+    }
+}
+
+private fun scheduleLabelRes(schedule: SyncSchedule): Int = when (schedule) {
+    SyncSchedule.OFF -> R.string.power_ext_sync_schedule_manual
+    SyncSchedule.DAILY -> R.string.power_ext_sync_schedule_daily
+    SyncSchedule.WEEKLY -> R.string.power_ext_sync_schedule_weekly
+}
+
+private fun strategyLabelRes(strategy: SyncConflictStrategy): Int = when (strategy) {
+    SyncConflictStrategy.KEEP_NEWEST -> R.string.sync_ext_conflict_keep_newest
+    SyncConflictStrategy.OVERWRITE -> R.string.sync_ext_conflict_overwrite
+    SyncConflictStrategy.RENAME -> R.string.sync_ext_conflict_rename
+    SyncConflictStrategy.SKIP -> R.string.sync_ext_conflict_skip
+}
+
+private fun resolveDisplayName(context: Context, uri: Uri): String? = runCatching {
+    context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+        if (cursor.moveToFirst()) {
+            val idx = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            if (idx >= 0) cursor.getString(idx)?.takeIf { it.isNotBlank() } else null
+        } else {
+            null
+        }
+    }
+}.getOrNull()
+
+private fun sanitizeAndDeduplicateFileName(rawName: String, usedNames: MutableSet<String>): String {
+    val cleaned = rawName
+        .replace(Regex("[/\\\\:*?\"<>|\\u0000]"), "_")
+        .trim()
+        .ifBlank { "file" }
+    if (usedNames.add(cleaned)) return cleaned
+
+    val dotIdx = cleaned.lastIndexOf('.')
+    val base = if (dotIdx > 0) cleaned.substring(0, dotIdx) else cleaned
+    val ext = if (dotIdx > 0) cleaned.substring(dotIdx) else ""
+    var counter = 1
+    while (true) {
+        val candidate = "$base ($counter)$ext"
+        if (usedNames.add(candidate)) return candidate
+        counter++
     }
 }
 

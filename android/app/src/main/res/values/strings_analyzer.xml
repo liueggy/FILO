@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="analyzer_ext_distribution_title">Top Space Distribution</string>
+    <string name="analyzer_ext_other">Other</string>
+    <string name="analyzer_ext_sort_size">Size</string>
+    <string name="analyzer_ext_sort_name">Name</string>
+    <string name="analyzer_ext_sort_count">File count</string>
+    <string name="analyzer_ext_empty_title">This folder is empty</string>
+    <string name="analyzer_ext_empty_subtitle">No files or subfolders were found here.</string>
+    <string name="analyzer_ext_error_title">Could not scan folder</string>
+    <string name="analyzer_ext_error_unreadable">Directory does not exist or permission was denied.</string>
+    <string name="analyzer_ext_retry">Retry</string>
+    <string name="analyzer_ext_items_count_fmt">%1$d items</string>
+</resources>

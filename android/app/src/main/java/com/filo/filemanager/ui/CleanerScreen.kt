@@ -3,6 +3,14 @@ package com.filo.filemanager.ui
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -267,11 +276,31 @@ private fun OrionStorageOverview(
     onManageClick: () -> Unit
 ) {
     val colors = ExpressiveTheme.colors
+    val haptics = com.filo.filemanager.haptics.LocalHaptics.current
     val usedBytes = (data.totalStorageBytes - data.freeStorageBytes).coerceAtLeast(0L)
     val totalGb = data.totalStorageBytes.toFloat() / (1024f * 1024f * 1024f)
     val usedGb = usedBytes.toFloat() / (1024f * 1024f * 1024f)
     val freeGb = data.freeStorageBytes.toFloat() / (1024f * 1024f * 1024f)
     val freePercent = if (data.totalStorageBytes > 0) (data.freeStorageBytes * 100 / data.totalStorageBytes).toInt() else 0
+    val usedFractionTarget = if (data.totalStorageBytes > 0) (usedBytes.toFloat() / data.totalStorageBytes.toFloat()).coerceIn(0f, 1f) else 0f
+
+    var animateReady by remember { mutableStateOf(false) }
+    LaunchedEffect(data.totalStorageBytes, data.freeStorageBytes) {
+        animateReady = true
+    }
+    val animatedUsedFraction by animateFloatAsState(
+        targetValue = if (animateReady) usedFractionTarget else 0f,
+        animationSpec = tween(durationMillis = 700, easing = FastOutSlowInEasing),
+        label = "storage_used_fraction"
+    )
+
+    val (healthColor, healthLabelRes) = when {
+        freePercent >= 30 -> ExpressiveColors.OrionGreen to R.string.cleaner_ext_health_healthy
+        freePercent >= 15 -> ExpressiveColors.OrionAmber to R.string.cleaner_ext_health_moderate
+        else -> ExpressiveColors.OrionRose to R.string.cleaner_ext_health_low
+    }
+    val healthLabel = stringResource(healthLabelRes)
+    var tipsExpanded by remember { mutableStateOf(false) }
 
     val categoryList = remember(data) {
         listOf(
@@ -331,19 +360,51 @@ private fun OrionStorageOverview(
                             letterSpacing = 1.sp,
                             color = colors.muted
                         )
-                        Box(
-                            modifier = Modifier
-                                .clip(CircleShape)
-                                .background(colors.accent.copy(alpha = 0.14f))
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = stringResource(R.string.cleaner_percent_free_fmt, freePercent),
-                                fontFamily = LocalAppFont.current,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = colors.accent
-                            )
+                            // Interactive free-space health status badge
+                            Row(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(healthColor.copy(alpha = 0.14f))
+                                    .clickable {
+                                        haptics.tap()
+                                        tipsExpanded = !tipsExpanded
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(healthColor)
+                                )
+                                Text(
+                                    text = healthLabel,
+                                    fontFamily = LocalAppFont.current,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = healthColor
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .clip(CircleShape)
+                                    .background(colors.accent.copy(alpha = 0.14f))
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.cleaner_percent_free_fmt, freePercent),
+                                    fontFamily = LocalAppFont.current,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = colors.accent
+                                )
+                            }
                         }
                     }
 
@@ -369,25 +430,32 @@ private fun OrionStorageOverview(
 
                     Spacer(modifier = Modifier.height(16.dp))
 
-                    // Segmented usage bar
-                    Row(
+                    // Animated segmented usage bar
+                    Box(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(20.dp)
                             .clip(CircleShape)
-                            .background(colors.card),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                            .background(colors.card)
                     ) {
-                        val totalUsed = usedBytes.toFloat().coerceAtLeast(1f)
-                        categoryList.forEach { cat ->
-                            val fraction = (cat.sizeBytes.toFloat() / totalUsed).coerceIn(0f, 1f)
-                            if (fraction > 0f) {
-                                Box(
-                                    modifier = Modifier
-                                        .weight(fraction.coerceAtLeast(0.035f))
-                                        .fillMaxHeight()
-                                        .background(cat.color)
-                                )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth(animatedUsedFraction.coerceIn(0.02f, 1f))
+                                .fillMaxHeight()
+                                .clip(CircleShape),
+                            horizontalArrangement = Arrangement.spacedBy(2.dp)
+                        ) {
+                            val totalUsed = usedBytes.toFloat().coerceAtLeast(1f)
+                            categoryList.forEach { cat ->
+                                val fraction = (cat.sizeBytes.toFloat() / totalUsed).coerceIn(0f, 1f)
+                                if (fraction > 0f) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(fraction.coerceAtLeast(0.035f))
+                                            .fillMaxHeight()
+                                            .background(cat.color)
+                                    )
+                                }
                             }
                         }
                     }
@@ -408,7 +476,10 @@ private fun OrionStorageOverview(
                                             .weight(1f)
                                             .clip(RoundedCornerShape(12.dp))
                                             .background(colors.card)
-                                            .clickable { onCategoryClick(cat.name) }
+                                            .clickable {
+                                                haptics.tap()
+                                                onCategoryClick(cat.name)
+                                            }
                                             .padding(horizontal = 10.dp, vertical = 7.dp),
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {
@@ -445,6 +516,19 @@ private fun OrionStorageOverview(
                     }
                 }
             }
+        }
+
+        // Expandable Quick-Clean Tips Card
+        item(key = "quick_clean_tips") {
+            OrionQuickCleanTipsCard(
+                expanded = tipsExpanded,
+                healthColor = healthColor,
+                healthLabel = healthLabel,
+                onToggle = {
+                    haptics.tap()
+                    tipsExpanded = !tipsExpanded
+                }
+            )
         }
 
         // System Storage Manage Banner Strip
@@ -487,13 +571,21 @@ private fun OrionStorageOverview(
                             OrionStorageCategoryCard(
                                 item = pair[0],
                                 totalUsed = totalUsed,
-                                onClick = { onCategoryClick(pair[0].name) },
+                                animateReady = animateReady,
+                                onClick = {
+                                    haptics.tap()
+                                    onCategoryClick(pair[0].name)
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                             OrionStorageCategoryCard(
                                 item = pair[1],
                                 totalUsed = totalUsed,
-                                onClick = { onCategoryClick(pair[1].name) },
+                                animateReady = animateReady,
+                                onClick = {
+                                    haptics.tap()
+                                    onCategoryClick(pair[1].name)
+                                },
                                 modifier = Modifier.weight(1f)
                             )
                         }
@@ -501,12 +593,173 @@ private fun OrionStorageOverview(
                         OrionStorageCategoryCard(
                             item = pair[0],
                             totalUsed = totalUsed,
-                            onClick = { onCategoryClick(pair[0].name) },
+                            animateReady = animateReady,
+                            onClick = {
+                                haptics.tap()
+                                onCategoryClick(pair[0].name)
+                            },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun OrionQuickCleanTipsCard(
+    expanded: Boolean,
+    healthColor: Color,
+    healthLabel: String,
+    onToggle: () -> Unit
+) {
+    val colors = ExpressiveTheme.colors
+    val cardShape = RoundedCornerShape(22.dp)
+    val chevronRotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = tween(durationMillis = 220, easing = FastOutSlowInEasing),
+        label = "tips_chevron"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(cardShape)
+            .background(colors.container)
+            .border(1.dp, colors.line.copy(alpha = colors.lineAlpha), cardShape)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onToggle)
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(healthColor.copy(alpha = 0.14f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Lightbulb,
+                    contentDescription = null,
+                    tint = healthColor,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = stringResource(R.string.cleaner_ext_tips_title),
+                    fontFamily = LocalAppFont.current,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = colors.text
+                )
+                Text(
+                    text = stringResource(R.string.cleaner_ext_health_summary, healthLabel),
+                    fontFamily = LocalAppFont.current,
+                    fontSize = 12.sp,
+                    color = colors.muted,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            Icon(
+                imageVector = Icons.Outlined.ExpandMore,
+                contentDescription = null,
+                tint = colors.muted,
+                modifier = Modifier
+                    .size(22.dp)
+                    .graphicsLayer { rotationZ = chevronRotation }
+            )
+        }
+
+        AnimatedVisibility(
+            visible = expanded,
+            enter = expandVertically(tween(240, easing = FastOutSlowInEasing)) + fadeIn(tween(180)),
+            exit = shrinkVertically(tween(200, easing = FastOutSlowInEasing)) + fadeOut(tween(150))
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                HorizontalDivider(color = colors.line.copy(alpha = colors.lineAlpha))
+                Text(
+                    text = stringResource(R.string.cleaner_ext_tips_subtitle),
+                    fontFamily = LocalAppFont.current,
+                    fontSize = 12.sp,
+                    color = colors.muted
+                )
+                QuickTipRow(
+                    icon = Icons.Outlined.VideoFile,
+                    accent = ExpressiveColors.OrionAmber,
+                    title = stringResource(R.string.cleaner_ext_tip_large_title),
+                    body = stringResource(R.string.cleaner_ext_tip_large_body)
+                )
+                QuickTipRow(
+                    icon = Icons.Outlined.FolderOpen,
+                    accent = ExpressiveColors.OrionRose,
+                    title = stringResource(R.string.cleaner_ext_tip_dupes_title),
+                    body = stringResource(R.string.cleaner_ext_tip_dupes_body)
+                )
+                QuickTipRow(
+                    icon = Icons.Outlined.InstallMobile,
+                    accent = ExpressiveColors.OrionTeal,
+                    title = stringResource(R.string.cleaner_ext_tip_downloads_title),
+                    body = stringResource(R.string.cleaner_ext_tip_downloads_body)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickTipRow(
+    icon: ImageVector,
+    accent: Color,
+    title: String,
+    body: String
+) {
+    val colors = ExpressiveTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(colors.card)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.Top,
+        horizontalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = accent,
+            modifier = Modifier
+                .padding(top = 1.dp)
+                .size(18.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                fontFamily = LocalAppFont.current,
+                fontSize = 12.5.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.text
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = body,
+                fontFamily = LocalAppFont.current,
+                fontSize = 11.5.sp,
+                lineHeight = 16.sp,
+                color = colors.muted
+            )
         }
     }
 }
@@ -523,11 +776,18 @@ private data class StorageBreakdownItem(
 private fun OrionStorageCategoryCard(
     item: StorageBreakdownItem,
     totalUsed: Float,
+    animateReady: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val colors = ExpressiveTheme.colors
-    val pct = ((item.sizeBytes.toFloat() / totalUsed) * 100).toInt()
+    val targetFraction = (item.sizeBytes.toFloat() / totalUsed).coerceIn(0f, 1f)
+    val animatedFraction by animateFloatAsState(
+        targetValue = if (animateReady) targetFraction else 0f,
+        animationSpec = tween(durationMillis = 650, easing = FastOutSlowInEasing),
+        label = "cat_progress_${item.categoryKey}"
+    )
+    val pct = (targetFraction * 100).toInt()
     val (tonalBg, tonalFg) = orionTonal(item.color)
     val cardShape = RoundedCornerShape(24.dp)
 
@@ -594,6 +854,36 @@ private fun OrionStorageCategoryCard(
                 fontFamily = LocalAppFont.current,
                 fontSize = 12.5.sp,
                 color = colors.muted
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Animated proportional usage bar
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(5.dp)
+                    .clip(CircleShape)
+                    .background(colors.card)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(animatedFraction.coerceAtLeast(if (item.sizeBytes > 0L) 0.03f else 0f))
+                        .fillMaxHeight()
+                        .clip(CircleShape)
+                        .background(item.color)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = stringResource(R.string.cleaner_ext_share_of_used, pct),
+                fontFamily = LocalAppFont.current,
+                fontSize = 10.5.sp,
+                color = colors.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
             )
         }
     }

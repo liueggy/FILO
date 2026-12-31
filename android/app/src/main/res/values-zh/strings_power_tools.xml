@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_ext_title_menu">增强工具</string>
+    <string name="power_ext_title_wifi">Wi-Fi 文件服务</string>
+    <string name="power_ext_title_sync">文件夹同步与备份</string>
+    <string name="power_ext_title_zip">创建加密 ZIP</string>
+
+    <string name="power_ext_analyzer_title">空间分析</string>
+    <string name="power_ext_analyzer_subtitle">树状图与按大小排序的文件夹下钻</string>
+
+    <string name="power_ext_wifi_title">Wi-Fi 文件服务</string>
+    <string name="power_ext_wifi_running_fmt">运行于 %1$s:8080</string>
+    <string name="power_ext_wifi_idle_subtitle">通过电脑浏览器浏览、上传和下载</string>
+    <string name="power_ext_wifi_status_active">服务运行中</string>
+    <string name="power_ext_wifi_status_stopped">服务已停止</string>
+    <string name="power_ext_wifi_start">启动 Wi-Fi 服务</string>
+    <string name="power_ext_wifi_stop">停止服务</string>
+    <string name="power_ext_wifi_url_copied">已复制地址</string>
+    <string name="power_ext_wifi_copy_pin">复制 PIN</string>
+    <string name="power_ext_wifi_pin_copied">已复制 PIN</string>
+    <string name="power_ext_wifi_share_url">分享</string>
+    <string name="power_ext_wifi_share_text">FILO Wi-Fi 文件服务：%1$s（PIN：%2$s）</string>
+    <string name="power_ext_wifi_start_error_fmt">无法启动服务：%1$s</string>
+
+    <string name="power_ext_sync_title">定时文件夹同步</string>
+    <string name="power_ext_sync_rules_count_fmt">已配置 %1$d 条备份规则</string>
+    <string name="power_ext_sync_mode_one_way">单向备份</string>
+    <string name="power_ext_sync_mode_mirror">镜像同步</string>
+    <string name="power_ext_sync_schedule_manual">手动</string>
+    <string name="power_ext_sync_schedule_daily">每天</string>
+    <string name="power_ext_sync_schedule_weekly">每周</string>
+    <string name="power_ext_sync_default_rule_name">文档备份</string>
+    <string name="power_ext_sync_backup_fallback">备份</string>
+    <string name="power_ext_sync_preview_fmt">预览：%1$s</string>
+    <string name="power_ext_sync_synced_fmt">已同步：%1$s</string>
+    <string name="power_ext_sync_rule_saved">同步规则已保存</string>
+    <string name="power_ext_sync_constraints_updated">同步计划已更新</string>
+    <string name="power_ext_sync_history_cleared">同步历史已清空</string>
+
+    <string name="power_ext_zip_title">创建加密 ZIP</string>
+    <string name="power_ext_zip_subtitle">支持可选 AES-256 密码打包文件</string>
+    <string name="power_ext_zip_created_fmt">已在“下载”中创建 %1$s</string>
+    <string name="power_ext_zip_failed">ZIP 创建失败</string>
+
+    <string name="power_ext_pdf_title">图片转 PDF</string>
+    <string name="power_ext_pdf_subtitle">将所选图片合并为一个 PDF</string>
+    <string name="power_ext_pdf_saved_fmt">已保存到 Documents/FILO_PDF/%1$s</string>
+    <string name="power_ext_pdf_failed">转换失败</string>
+</resources>

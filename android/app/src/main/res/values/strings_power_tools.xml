@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="power_ext_title_menu">Power Tools</string>
+    <string name="power_ext_title_wifi">Wi-Fi File Server</string>
+    <string name="power_ext_title_sync">Folder Sync &amp; Backup</string>
+    <string name="power_ext_title_zip">Create Encrypted ZIP</string>
+
+    <string name="power_ext_analyzer_title">Space Analyzer</string>
+    <string name="power_ext_analyzer_subtitle">Treemap &amp; largest-first folder drill-down</string>
+
+    <string name="power_ext_wifi_title">Wi-Fi File Server</string>
+    <string name="power_ext_wifi_running_fmt">Running on %1$s:8080</string>
+    <string name="power_ext_wifi_idle_subtitle">Browse, upload &amp; download from PC</string>
+    <string name="power_ext_wifi_status_active">Server Active</string>
+    <string name="power_ext_wifi_status_stopped">Server Stopped</string>
+    <string name="power_ext_wifi_start">Start Wi-Fi Server</string>
+    <string name="power_ext_wifi_stop">Stop Server</string>
+    <string name="power_ext_wifi_url_copied">URL copied</string>
+    <string name="power_ext_wifi_copy_pin">Copy PIN</string>
+    <string name="power_ext_wifi_pin_copied">PIN copied</string>
+    <string name="power_ext_wifi_share_url">Share</string>
+    <string name="power_ext_wifi_share_text">FILO Wi-Fi File Server: %1$s (PIN: %2$s)</string>
+    <string name="power_ext_wifi_start_error_fmt">Could not start server: %1$s</string>
+
+    <string name="power_ext_sync_title">Scheduled Folder Sync</string>
+    <string name="power_ext_sync_rules_count_fmt">%1$d backup rule(s) configured</string>
+    <string name="power_ext_sync_mode_one_way">One-way</string>
+    <string name="power_ext_sync_mode_mirror">Mirror</string>
+    <string name="power_ext_sync_schedule_manual">Manual</string>
+    <string name="power_ext_sync_schedule_daily">Daily</string>
+    <string name="power_ext_sync_schedule_weekly">Weekly</string>
+    <string name="power_ext_sync_default_rule_name">Documents Backup</string>
+    <string name="power_ext_sync_backup_fallback">Backup</string>
+    <string name="power_ext_sync_preview_fmt">Preview: %1$s</string>
+    <string name="power_ext_sync_synced_fmt">Synced: %1$s</string>
+    <string name="power_ext_sync_rule_saved">Sync rule saved</string>
+    <string name="power_ext_sync_constraints_updated">Sync schedule updated</string>
+    <string name="power_ext_sync_history_cleared">Sync history cleared</string>
+
+    <string name="power_ext_zip_title">Create Encrypted ZIP</string>
+    <string name="power_ext_zip_subtitle">Pack files with optional AES-256 password</string>
+    <string name="power_ext_zip_created_fmt">Created %1$s in Downloads</string>
+    <string name="power_ext_zip_failed">ZIP failed</string>
+
+    <string name="power_ext_pdf_title">Images to PDF</string>
+    <string name="power_ext_pdf_subtitle">Combine selected photos into one PDF</string>
+    <string name="power_ext_pdf_saved_fmt">Saved %1$s in Documents/FILO_PDF</string>
+    <string name="power_ext_pdf_failed">Conversion failed</string>
+</resources>
