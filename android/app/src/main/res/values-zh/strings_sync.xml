@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_ext_conflict_strategy">冲突策略</string>
+    <string name="sync_ext_conflict_keep_newest">保留较新</string>
+    <string name="sync_ext_conflict_overwrite">始终覆盖</string>
+    <string name="sync_ext_conflict_rename">重命名副本</string>
+    <string name="sync_ext_conflict_skip">跳过已存在</string>
+    <string name="sync_ext_history_title">同步历史</string>
+    <string name="sync_ext_history_empty">暂无同步记录</string>
+    <string name="sync_ext_history_clear">清空历史</string>
+    <string name="sync_ext_history_entry_summary">复制 %1$d，更新 %2$d，跳过 %3$d</string>
+    <string name="sync_ext_schedule_title">定时同步</string>
+    <string name="sync_ext_schedule_wifi_only">仅限 Wi-Fi</string>
+    <string name="sync_ext_schedule_charging">仅在充电时</string>
+    <string name="sync_ext_schedule_interval_hours">每 %1$d 小时</string>
+    <string name="sync_ext_schedule_disabled">定时同步已关闭</string>
+    <string name="sync_ext_rule_enabled">已启用</string>
+    <string name="sync_ext_rule_disabled">已暂停</string>
+</resources>

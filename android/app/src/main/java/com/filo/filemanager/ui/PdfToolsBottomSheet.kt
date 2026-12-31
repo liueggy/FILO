@@ -44,7 +44,7 @@ import com.filo.filemanager.ui.theme.LocalAppFont
 import kotlinx.coroutines.launch
 import java.io.File
 
-private enum class PdfToolTab { MENU, SPLIT, ROTATE, SIGN }
+private enum class PdfToolTab { MENU, SPLIT, DELETE, ROTATE, WATERMARK, SIGN }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -63,7 +63,13 @@ fun PdfToolsBottomSheet(
     var statusMessage by remember { mutableStateOf<String?>(null) }
 
     var pageSpec by remember { mutableStateOf("${currentPage + 1}") }
+    var deletePageSpec by remember { mutableStateOf("${currentPage + 1}") }
     var rotateCurrentOnly by remember { mutableStateOf(true) }
+
+    // Text watermark state
+    var watermarkText by remember { mutableStateOf("") }
+    var watermarkOpacity by remember { mutableStateOf(0.22f) }
+    var watermarkFontSize by remember { mutableStateOf(44f) }
 
     // Freehand signature / highlight state
     var drawSize by remember { mutableStateOf(IntSize.Zero) }
@@ -81,30 +87,31 @@ fun PdfToolsBottomSheet(
                 val res = PdfToolsHelper.mergePdfs(context, pdfFile, uris)
                 busy = false
                 res.onSuccess {
-                    Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
                     onCreatedPdf(it)
                     onDismiss()
                 }.onFailure {
-                    statusMessage = it.localizedMessage ?: "Merge failed"
+                    statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
                 }
             }
         }
     }
 
     val imagesPicker = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenMultipleDocuments()
+        ActivityResultContracts.GetMultipleContents()
     ) { uris ->
         if (uris.isNotEmpty()) {
             busy = true
+            statusMessage = null
             scope.launch {
                 val res = PdfToolsHelper.imagesToPdf(context, uris, "filo_images")
                 busy = false
                 res.onSuccess {
-                    Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
                     onCreatedPdf(it)
                     onDismiss()
                 }.onFailure {
-                    statusMessage = it.localizedMessage ?: "Image conversion failed"
+                    statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_images_failed)
                 }
             }
         }
@@ -130,7 +137,7 @@ fun PdfToolsBottomSheet(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (tab != PdfToolTab.MENU) {
-                        IconButton(onClick = { tab = PdfToolTab.MENU }) {
+                        IconButton(onClick = { tab = PdfToolTab.MENU; statusMessage = null }) {
                             Icon(Icons.Outlined.ArrowBack, contentDescription = stringResource(R.string.back), tint = colors.text)
                         }
                     }
@@ -138,7 +145,9 @@ fun PdfToolsBottomSheet(
                         text = when (tab) {
                             PdfToolTab.MENU -> "Offline PDF Tools"
                             PdfToolTab.SPLIT -> "Extract / Reorder Pages"
+                            PdfToolTab.DELETE -> stringResource(R.string.pdf_ext_delete_title)
                             PdfToolTab.ROTATE -> "Rotate Pages"
+                            PdfToolTab.WATERMARK -> stringResource(R.string.pdf_ext_watermark_title)
                             PdfToolTab.SIGN -> "Sign / Highlight Page ${currentPage + 1}"
                         },
                         fontSize = 18.sp,
@@ -162,11 +171,32 @@ fun PdfToolsBottomSheet(
                     PdfToolRow(Icons.Outlined.ContentCut, "Split / Extract / Reorder", "Pick pages like 1-3, 5 or reversed order", ExpressiveColors.OrionPurple) {
                         tab = PdfToolTab.SPLIT
                     }
+                    PdfToolRow(
+                        Icons.Outlined.DeleteOutline,
+                        stringResource(R.string.pdf_ext_delete_title),
+                        stringResource(R.string.pdf_ext_delete_subtitle),
+                        ExpressiveColors.OrionRose
+                    ) {
+                        tab = PdfToolTab.DELETE
+                    }
                     PdfToolRow(Icons.Outlined.RotateRight, "Rotate Pages", "Rotate current page or entire document", ExpressiveColors.OrionTeal) {
                         tab = PdfToolTab.ROTATE
                     }
-                    PdfToolRow(Icons.Outlined.Collections, "Images to PDF", "Convert selected photos into a PDF", ExpressiveColors.OrionGreen) {
-                        imagesPicker.launch(arrayOf("image/*"))
+                    PdfToolRow(
+                        Icons.Outlined.WaterDrop,
+                        stringResource(R.string.pdf_ext_watermark_title),
+                        stringResource(R.string.pdf_ext_watermark_subtitle),
+                        ExpressiveColors.OrionBlue
+                    ) {
+                        tab = PdfToolTab.WATERMARK
+                    }
+                    PdfToolRow(
+                        Icons.Outlined.Collections,
+                        stringResource(R.string.pdf_ext_images_title),
+                        stringResource(R.string.pdf_ext_images_subtitle),
+                        ExpressiveColors.OrionGreen
+                    ) {
+                        imagesPicker.launch("image/*")
                     }
                     PdfToolRow(Icons.Outlined.Draw, "Sign / Markup Page", "Add freehand signature or highlight", ExpressiveColors.OrionAmber) {
                         tab = PdfToolTab.SIGN
@@ -216,6 +246,52 @@ fun PdfToolsBottomSheet(
                     }
                 }
 
+                PdfToolTab.DELETE -> {
+                    Text(
+                        text = stringResource(R.string.pdf_ext_delete_hint_fmt, pageCount),
+                        fontSize = 12.5.sp,
+                        fontFamily = LocalAppFont.current,
+                        color = colors.muted
+                    )
+                    OutlinedTextField(
+                        value = deletePageSpec,
+                        onValueChange = { deletePageSpec = it },
+                        label = { Text(stringResource(R.string.pdf_tools_pages_hint)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Button(
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            val pages = PdfToolsHelper.parsePageRanges(deletePageSpec, pageCount)
+                            if (pages.isEmpty()) {
+                                statusMessage = context.getString(R.string.pdf_ext_delete_invalid_fmt, pageCount)
+                                return@Button
+                            }
+                            if (pages.toSet().size >= pageCount) {
+                                statusMessage = context.getString(R.string.pdf_ext_delete_all_error)
+                                return@Button
+                            }
+                            busy = true
+                            statusMessage = null
+                            scope.launch {
+                                val res = PdfToolsHelper.deletePages(context, pdfFile, pages)
+                                busy = false
+                                res.onSuccess {
+                                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                                    onCreatedPdf(it)
+                                    onDismiss()
+                                }.onFailure {
+                                    statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
+                                }
+                            }
+                        }
+                    ) {
+                        Text(stringResource(R.string.pdf_ext_delete_button))
+                    }
+                }
+
                 PdfToolTab.ROTATE -> {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Checkbox(checked = rotateCurrentOnly, onCheckedChange = { rotateCurrentOnly = it })
@@ -233,16 +309,80 @@ fun PdfToolsBottomSheet(
                                         val res = PdfToolsHelper.rotatePdfPages(context, pdfFile, deg, targets)
                                         busy = false
                                         res.onSuccess {
-                                            Toast.makeText(context, "Saved ${it.name}", Toast.LENGTH_LONG).show()
+                                            Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
                                             onCreatedPdf(it)
                                             onDismiss()
-                                        }.onFailure { statusMessage = it.localizedMessage ?: "Rotate failed" }
+                                        }.onFailure { statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic) }
                                     }
                                 }
                             ) {
                                 Text(label, fontSize = 12.sp)
                             }
                         }
+                    }
+                }
+
+                PdfToolTab.WATERMARK -> {
+                    OutlinedTextField(
+                        value = watermarkText,
+                        onValueChange = { watermarkText = it },
+                        label = { Text(stringResource(R.string.pdf_ext_watermark_label)) },
+                        placeholder = { Text(stringResource(R.string.pdf_ext_watermark_placeholder)) },
+                        singleLine = true,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Text(
+                        text = stringResource(R.string.pdf_ext_watermark_opacity_fmt, (watermarkOpacity * 100f).toInt()),
+                        fontSize = 12.5.sp,
+                        fontFamily = LocalAppFont.current,
+                        color = colors.muted
+                    )
+                    Slider(
+                        value = watermarkOpacity,
+                        onValueChange = { watermarkOpacity = it },
+                        valueRange = 0.08f..0.75f
+                    )
+                    Text(
+                        text = stringResource(R.string.pdf_ext_watermark_size_fmt, watermarkFontSize.toInt()),
+                        fontSize = 12.5.sp,
+                        fontFamily = LocalAppFont.current,
+                        color = colors.muted
+                    )
+                    Slider(
+                        value = watermarkFontSize,
+                        onValueChange = { watermarkFontSize = it },
+                        valueRange = 20f..84f
+                    )
+                    Button(
+                        enabled = !busy,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            if (watermarkText.trim().isEmpty()) {
+                                statusMessage = context.getString(R.string.pdf_ext_watermark_empty_error)
+                                return@Button
+                            }
+                            busy = true
+                            statusMessage = null
+                            scope.launch {
+                                val res = PdfToolsHelper.addTextWatermark(
+                                    context = context,
+                                    sourceFile = pdfFile,
+                                    watermarkText = watermarkText,
+                                    opacity = watermarkOpacity,
+                                    fontSize = watermarkFontSize
+                                )
+                                busy = false
+                                res.onSuccess {
+                                    Toast.makeText(context, context.getString(R.string.pdf_ext_saved_fmt, it.name), Toast.LENGTH_LONG).show()
+                                    onCreatedPdf(it)
+                                    onDismiss()
+                                }.onFailure {
+                                    statusMessage = it.localizedMessage ?: context.getString(R.string.pdf_ext_failed_generic)
+                                }
+                            }
+                        }
+                    ) {
+                        Text(stringResource(R.string.pdf_ext_watermark_button))
                     }
                 }
 

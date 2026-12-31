@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sync_ext_conflict_strategy">Conflict strategy</string>
+    <string name="sync_ext_conflict_keep_newest">Keep newest</string>
+    <string name="sync_ext_conflict_overwrite">Always overwrite</string>
+    <string name="sync_ext_conflict_rename">Rename copy</string>
+    <string name="sync_ext_conflict_skip">Skip existing</string>
+    <string name="sync_ext_history_title">Sync history</string>
+    <string name="sync_ext_history_empty">No sync runs recorded yet</string>
+    <string name="sync_ext_history_clear">Clear history</string>
+    <string name="sync_ext_history_entry_summary">%1$d copied, %2$d updated, %3$d skipped</string>
+    <string name="sync_ext_schedule_title">Periodic sync</string>
+    <string name="sync_ext_schedule_wifi_only">Wi-Fi only</string>
+    <string name="sync_ext_schedule_charging">Require charging</string>
+    <string name="sync_ext_schedule_interval_hours">Every %1$d hours</string>
+    <string name="sync_ext_schedule_disabled">Scheduled sync off</string>
+    <string name="sync_ext_rule_enabled">Enabled</string>
+    <string name="sync_ext_rule_disabled">Paused</string>
+</resources>

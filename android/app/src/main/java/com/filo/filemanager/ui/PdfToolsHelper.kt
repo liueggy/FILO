@@ -4,8 +4,10 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Typeface
 import android.net.Uri
 import android.os.Environment
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
@@ -15,21 +17,29 @@ import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
 import com.tom_roush.pdfbox.pdmodel.PDPageContentStream
 import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
+import com.tom_roush.pdfbox.pdmodel.font.PDType1Font
 import com.tom_roush.pdfbox.pdmodel.graphics.image.JPEGFactory
 import com.tom_roush.pdfbox.pdmodel.graphics.image.LosslessFactory
+import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import com.tom_roush.pdfbox.text.PDFTextStripper
+import com.tom_roush.pdfbox.util.Matrix
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
 
 /**
  * Pure-offline PDF utilities backed by already-bundled pdfbox-android:
  * - Page-by-page text search
  * - Merge multiple PDFs
  * - Split / extract page range (1-based syntax like "1-3,5")
+ * - Delete pages
  * - Rotate pages / reorder
+ * - Text watermark (diagonal semi-transparent across all pages)
  * - Images → PDF
  * - Freehand signature / annotation stamp onto a PDF page
  */
@@ -202,10 +212,21 @@ object PdfToolsHelper {
         context: Context,
         imageUris: List<Uri>,
         outputBaseName: String = "images"
+    ): Result<File> = imagesToPdf(
+        context = context,
+        imageUris = imageUris,
+        outputFile = File(defaultOutputDir(), "${outputBaseName}_${System.currentTimeMillis() % 10000}.pdf")
+    )
+
+    suspend fun imagesToPdf(
+        context: Context,
+        imageUris: List<Uri>,
+        outputFile: File
     ): Result<File> = withContext(Dispatchers.IO) {
         runCatching {
             require(imageUris.isNotEmpty()) { "Select at least one image." }
             ensureInit(context)
+            outputFile.parentFile?.let { if (!it.exists()) it.mkdirs() }
             PDDocument().use { doc ->
                 for (uri in imageUris) {
                     val bitmap = context.contentResolver.openInputStream(uri)?.use { input ->
@@ -221,7 +242,142 @@ object PdfToolsHelper {
                     bitmap.recycle()
                 }
                 require(doc.numberOfPages > 0) { "No valid images could be decoded." }
-                val out = File(defaultOutputDir(), "${outputBaseName}_${System.currentTimeMillis() % 10000}.pdf")
+                doc.save(outputFile)
+                outputFile
+            }
+        }
+    }
+
+    /** Remove the specified 0-based pages from [sourceFile] and save a new copy in `Documents/FILO_PDF`. */
+    suspend fun deletePages(
+        context: Context,
+        sourceFile: File,
+        zeroBasedPagesToDelete: List<Int>,
+        outputName: String? = null
+    ): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val toDelete = zeroBasedPagesToDelete.toSet()
+            require(toDelete.isNotEmpty()) { "Select at least one page to delete." }
+            ensureInit(context)
+            PDDocument.load(sourceFile).use { src ->
+                val remaining = (0 until src.numberOfPages).filter { it !in toDelete }
+                require(remaining.isNotEmpty()) { "Cannot delete all pages from the PDF." }
+                PDDocument().use { dst ->
+                    for (idx in remaining) {
+                        dst.importPage(src.getPage(idx))
+                    }
+                    val base = sourceFile.nameWithoutExtension
+                    val out = File(
+                        defaultOutputDir(),
+                        outputName ?: "${base}_deleted_${System.currentTimeMillis() % 10000}.pdf"
+                    )
+                    dst.save(out)
+                    out
+                }
+            }
+        }
+    }
+
+    /**
+     * Stamp a diagonal semi-transparent text watermark across all pages of [sourceFile].
+     * Uses PDFBox vector text + [PDExtendedGraphicsState] for printable ASCII text, and
+     * renders via Android Canvas for non-ASCII (e.g. CJK) text so WinAnsiEncoding never throws.
+     */
+    suspend fun addTextWatermark(
+        context: Context,
+        sourceFile: File,
+        watermarkText: String,
+        opacity: Float = 0.2f,
+        fontSize: Float = 44f,
+        angleDegrees: Float = 45f,
+        colorArgb: Int = Color.GRAY,
+        outputName: String? = null
+    ): Result<File> = withContext(Dispatchers.IO) {
+        runCatching {
+            val cleanText = watermarkText.trim()
+            require(cleanText.isNotEmpty()) { "Enter watermark text." }
+            val safeOpacity = opacity.coerceIn(0.05f, 1f)
+            val safeFontSize = fontSize.coerceIn(12f, 120f)
+            ensureInit(context)
+            PDDocument.load(sourceFile).use { doc ->
+                require(doc.numberOfPages > 0) { "PDF has no pages." }
+                val isAscii = cleanText.all { it.code in 0x20..0x7E }
+                if (isAscii) {
+                    val font = PDType1Font.HELVETICA_BOLD
+                    val gs = PDExtendedGraphicsState().apply {
+                        nonStrokingAlphaConstant = safeOpacity
+                        alphaSourceFlag = false
+                    }
+                    val r = Color.red(colorArgb) / 255f
+                    val g = Color.green(colorArgb) / 255f
+                    val b = Color.blue(colorArgb) / 255f
+                    val rad = Math.toRadians(angleDegrees.toDouble())
+                    val cosA = cos(rad).toFloat()
+                    val sinA = sin(rad).toFloat()
+                    for (i in 0 until doc.numberOfPages) {
+                        val page = doc.getPage(i)
+                        val box = page.cropBox ?: page.mediaBox
+                        val textWidth = (font.getStringWidth(cleanText) / 1000f) * safeFontSize
+                        val centerX = box.lowerLeftX + box.width / 2f
+                        val centerY = box.lowerLeftY + box.height / 2f
+                        val tx = centerX - (textWidth / 2f) * cosA + (safeFontSize / 3f) * sinA
+                        val ty = centerY - (textWidth / 2f) * sinA - (safeFontSize / 3f) * cosA
+                        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                            cs.saveGraphicsState()
+                            cs.setGraphicsStateParameters(gs)
+                            cs.setNonStrokingColor(r, g, b)
+                            cs.beginText()
+                            cs.setFont(font, safeFontSize)
+                            cs.setTextMatrix(Matrix.getRotateInstance(rad, tx, ty))
+                            cs.showText(cleanText)
+                            cs.endText()
+                            cs.restoreGraphicsState()
+                        }
+                    }
+                } else {
+                    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        color = Color.argb(
+                            (safeOpacity * 255f).toInt().coerceIn(12, 255),
+                            Color.red(colorArgb),
+                            Color.green(colorArgb),
+                            Color.blue(colorArgb)
+                        )
+                        textSize = 96f
+                        typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                        textAlign = Paint.Align.CENTER
+                    }
+                    val textW = paint.measureText(cleanText).coerceAtLeast(100f)
+                    val fm = paint.fontMetrics
+                    val textH = (fm.descent - fm.ascent).coerceAtLeast(60f)
+                    val diag = hypot(textW.toDouble(), textH.toDouble()).toInt() + 80
+                    val bmpSize = diag.coerceIn(256, 1600)
+                    val overlay = Bitmap.createBitmap(bmpSize, bmpSize, Bitmap.Config.ARGB_8888)
+                    val canvas = Canvas(overlay)
+                    canvas.save()
+                    canvas.translate(bmpSize / 2f, bmpSize / 2f)
+                    canvas.rotate(-angleDegrees)
+                    val baseline = -(fm.ascent + fm.descent) / 2f
+                    canvas.drawText(cleanText, 0f, baseline, paint)
+                    canvas.restore()
+
+                    val pdImage = LosslessFactory.createFromImage(doc, overlay)
+                    for (i in 0 until doc.numberOfPages) {
+                        val page = doc.getPage(i)
+                        val box = page.cropBox ?: page.mediaBox
+                        val drawSize = minOf(box.width, box.height) * 0.85f
+                        val dx = box.lowerLeftX + (box.width - drawSize) / 2f
+                        val dy = box.lowerLeftY + (box.height - drawSize) / 2f
+                        PDPageContentStream(doc, page, PDPageContentStream.AppendMode.APPEND, true, true).use { cs ->
+                            cs.drawImage(pdImage, dx, dy, drawSize, drawSize)
+                        }
+                    }
+                    overlay.recycle()
+                }
+                val base = sourceFile.nameWithoutExtension
+                val out = File(
+                    defaultOutputDir(),
+                    outputName ?: "${base}_watermarked_${System.currentTimeMillis() % 10000}.pdf"
+                )
                 doc.save(out)
                 out
             }

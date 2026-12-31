@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_ext_delete_title">删除页面</string>
+    <string name="pdf_ext_delete_subtitle">移除指定页面并保存副本</string>
+    <string name="pdf_ext_delete_hint_fmt">输入要删除的页码或范围（共 %1$d 页），至少保留一页。</string>
+    <string name="pdf_ext_delete_button">删除并保存副本</string>
+    <string name="pdf_ext_delete_invalid_fmt">请输入 1 到 %1$d 之间的有效页码。</string>
+    <string name="pdf_ext_delete_all_error">无法删除 PDF 的全部页面。</string>
+    <string name="pdf_ext_watermark_title">文字水印</string>
+    <string name="pdf_ext_watermark_subtitle">在所有页面添加斜向半透明文字水印</string>
+    <string name="pdf_ext_watermark_label">水印文字</string>
+    <string name="pdf_ext_watermark_placeholder">仅供内部使用</string>
+    <string name="pdf_ext_watermark_opacity_fmt">不透明度：%1$d%%</string>
+    <string name="pdf_ext_watermark_size_fmt">字号：%1$d pt</string>
+    <string name="pdf_ext_watermark_button">添加水印并保存</string>
+    <string name="pdf_ext_watermark_empty_error">请先输入水印文字。</string>
+    <string name="pdf_ext_saved_fmt">已保存 %1$s</string>
+    <string name="pdf_ext_failed_generic">操作失败</string>
+    <string name="pdf_ext_images_title">图片转 PDF</string>
+    <string name="pdf_ext_images_subtitle">将所选图片合并为新的 PDF（保存至 Documents/FILO_PDF）</string>
+    <string name="pdf_ext_images_failed">图片转换失败</string>
+</resources>

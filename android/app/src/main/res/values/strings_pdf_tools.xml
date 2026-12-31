@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pdf_ext_delete_title">Delete Pages</string>
+    <string name="pdf_ext_delete_subtitle">Remove specific pages and save a copy</string>
+    <string name="pdf_ext_delete_hint_fmt">Enter 1-based page numbers or ranges to remove (total: %1$d). At least one page must remain.</string>
+    <string name="pdf_ext_delete_button">Delete &amp; save copy</string>
+    <string name="pdf_ext_delete_invalid_fmt">Enter valid page numbers between 1 and %1$d.</string>
+    <string name="pdf_ext_delete_all_error">Cannot delete all pages from the PDF.</string>
+    <string name="pdf_ext_watermark_title">Text Watermark</string>
+    <string name="pdf_ext_watermark_subtitle">Stamp diagonal semi-transparent text on all pages</string>
+    <string name="pdf_ext_watermark_label">Watermark text</string>
+    <string name="pdf_ext_watermark_placeholder">CONFIDENTIAL</string>
+    <string name="pdf_ext_watermark_opacity_fmt">Opacity: %1$d%%</string>
+    <string name="pdf_ext_watermark_size_fmt">Font size: %1$d pt</string>
+    <string name="pdf_ext_watermark_button">Apply watermark &amp; save</string>
+    <string name="pdf_ext_watermark_empty_error">Enter watermark text first.</string>
+    <string name="pdf_ext_saved_fmt">Saved %1$s</string>
+    <string name="pdf_ext_failed_generic">Operation failed</string>
+    <string name="pdf_ext_images_title">Images to PDF</string>
+    <string name="pdf_ext_images_subtitle">Merge selected photos into a new PDF in Documents/FILO_PDF</string>
+    <string name="pdf_ext_images_failed">Image conversion failed</string>
+</resources>

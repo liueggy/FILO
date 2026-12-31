@@ -1,0 +1,180 @@
+name: i18n & Resource Check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  i18n-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Verify Android string resources and references
+        run: |
+          python3 - <<'EOF'
+          import glob
+          import os
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+          from collections import Counter
+
+          EN_DIR = "android/app/src/main/res/values"
+          ZH_DIR = "android/app/src/main/res/values-zh"
+          SRC_DIR = "android/app/src/main/java/com/filo"
+
+          # Consume literal %% as a pair so the second % cannot start a fake specifier.
+          SPEC_RE = re.compile(r'%%|%(?:\d+\$)?[-#+0,(]*(?:\d+)?(?:\.\d+)?[bBhHsScCdoxXeEfgGaA]')
+          # Exclude qualified references such as android.R.string.*
+          REF_RE = re.compile(r'(?<!\.)\bR\.string\.([A-Za-z_][A-Za-z0-9_]*)')
+
+          def extract_specs(text: str) -> Counter:
+              return Counter(m.group(0) for m in SPEC_RE.finditer(text or "") if m.group(0) != "%%")
+
+          def full_text(elem) -> str:
+              return "".join(elem.itertext())
+
+          def parse_locale(folder: str):
+              strings = {}
+              plurals = {}
+              translatable = {}
+              formatted = {}
+              duplicates = []
+              errors = []
+
+              files = sorted(glob.glob(os.path.join(folder, "strings*.xml")))
+              if not files:
+                  errors.append(f"No strings*.xml files found in {folder}")
+                  return strings, plurals, translatable, formatted, duplicates, errors
+
+              for path in files:
+                  try:
+                      tree = ET.parse(path)
+                  except ET.ParseError as e:
+                      errors.append(f"XML parse error in {path}: {e}")
+                      continue
+                  root = tree.getroot()
+                  for child in root:
+                      name = child.attrib.get("name")
+                      if not name:
+                          continue
+                      if child.tag == "string":
+                          if name in strings:
+                              duplicates.append(
+                                  f"{folder}: duplicate <string name=\"{name}\"> "
+                                  f"(in {strings[name][1]} and {path})"
+                              )
+                          else:
+                              strings[name] = (full_text(child), path)
+                              translatable[("string", name)] = (
+                                  child.attrib.get("translatable", "true").lower() != "false"
+                              )
+                              formatted[("string", name)] = (
+                                  child.attrib.get("formatted", "true").lower() != "false"
+                              )
+                      elif child.tag == "plurals":
+                          if name in plurals:
+                              duplicates.append(
+                                  f"{folder}: duplicate <plurals name=\"{name}\"> "
+                                  f"(in {plurals[name][1]} and {path})"
+                              )
+                          else:
+                              items = {}
+                              for item in child.findall("item"):
+                                  q = item.attrib.get("quantity", "")
+                                  items[q] = full_text(item)
+                              plurals[name] = (items, path)
+                              translatable[("plurals", name)] = (
+                                  child.attrib.get("translatable", "true").lower() != "false"
+                              )
+                              formatted[("plurals", name)] = (
+                                  child.attrib.get("formatted", "true").lower() != "false"
+                              )
+
+              return strings, plurals, translatable, formatted, duplicates, errors
+
+          en_str, en_pl, en_tr, en_fmt, en_dup, en_err = parse_locale(EN_DIR)
+          zh_str, zh_pl, zh_tr, zh_fmt, zh_dup, zh_err = parse_locale(ZH_DIR)
+
+          failures = []
+          failures.extend(en_err)
+          failures.extend(zh_err)
+          failures.extend(en_dup)
+          failures.extend(zh_dup)
+
+          # Missing translatable keys in values-zh
+          for name in sorted(en_str):
+              if en_tr.get(("string", name), True) and name not in zh_str:
+                  failures.append(f"Missing ZH <string name=\"{name}\"> (defined in {en_str[name][1]})")
+          for name in sorted(en_pl):
+              if en_tr.get(("plurals", name), True) and name not in zh_pl:
+                  failures.append(f"Missing ZH <plurals name=\"{name}\"> (defined in {en_pl[name][1]})")
+
+          # Format specifier mismatches between EN and ZH
+          for name in sorted(en_str):
+              if name in zh_str and en_tr.get(("string", name), True) and en_fmt.get(("string", name), True):
+                  es = extract_specs(en_str[name][0])
+                  zs = extract_specs(zh_str[name][0])
+                  if es != zs:
+                      failures.append(
+                          f"Format specifier mismatch in <string name=\"{name}\">: "
+                          f"EN={dict(es)} vs ZH={dict(zs)}"
+                      )
+          for name in sorted(en_pl):
+              if name in zh_pl and en_tr.get(("plurals", name), True) and en_fmt.get(("plurals", name), True):
+                  en_items = en_pl[name][0]
+                  zh_items = zh_pl[name][0]
+                  for q, ztext in sorted(zh_items.items()):
+                      etext = en_items.get(q) or en_items.get("other") or next(iter(en_items.values()), "")
+                      es = extract_specs(etext)
+                      zs = extract_specs(ztext)
+                      if es != zs:
+                          failures.append(
+                              f"Format specifier mismatch in <plurals name=\"{name}\">[{q}]: "
+                              f"EN={dict(es)} vs ZH={dict(zs)}"
+                          )
+
+          # Unresolved R.string.* references in Kotlin/Java sources
+          refs_count = 0
+          for root_dir, _, filenames in os.walk(SRC_DIR):
+              for fn in sorted(filenames):
+                  if not fn.endswith((".kt", ".java")):
+                      continue
+                  fp = os.path.join(root_dir, fn)
+                  with open(fp, "r", encoding="utf-8", errors="replace") as f:
+                      for lineno, line in enumerate(f, 1):
+                          for m in REF_RE.finditer(line):
+                              refs_count += 1
+                              key = m.group(1)
+                              if key not in en_str:
+                                  failures.append(f"{fp}:{lineno}: Unresolved R.string.{key} (missing in EN)")
+                              elif en_tr.get(("string", key), True) and key not in zh_str:
+                                  failures.append(f"{fp}:{lineno}: Unresolved R.string.{key} (missing in ZH)")
+
+          print(f"EN: {len(en_str)} strings, {len(en_pl)} plurals")
+          print(f"ZH: {len(zh_str)} strings, {len(zh_pl)} plurals")
+          print(f"R.string.* references checked: {refs_count}")
+
+          if failures:
+              print(f"\nFAILED with {len(failures)} issue(s):")
+              for msg in failures:
+                  print(f"  - {msg}")
+              sys.exit(1)
+
+          print("OK: No duplicates, missing keys, format mismatches, or unresolved R.string.* references.")
+          EOF

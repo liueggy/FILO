@@ -1,18 +1,12 @@
 package com.filo.filemanager.sync
 
 import android.content.Context
-import androidx.work.CoroutineWorker
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
-import androidx.work.WorkManager
-import androidx.work.WorkerParameters
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
-import java.util.concurrent.TimeUnit
 
 enum class SyncMode(val label: String) {
     ONE_WAY("One-way backup"),
@@ -23,6 +17,13 @@ enum class ConflictPolicy(val label: String) {
     KEEP_NEWER("Keep newer"),
     OVERWRITE("Always overwrite"),
     SKIP_EXISTING("Skip existing")
+}
+
+enum class SyncConflictStrategy(val label: String) {
+    KEEP_NEWEST("Keep newest"),
+    OVERWRITE("Always overwrite"),
+    RENAME("Rename copy"),
+    SKIP("Skip existing")
 }
 
 enum class SyncSchedule(val label: String, val hours: Long) {
@@ -40,7 +41,9 @@ data class FolderSyncRule(
     val conflictPolicy: ConflictPolicy = ConflictPolicy.KEEP_NEWER,
     val schedule: SyncSchedule = SyncSchedule.OFF,
     val lastSyncMs: Long = 0L,
-    val lastSummary: String = ""
+    val lastSummary: String = "",
+    val conflictStrategy: SyncConflictStrategy = SyncConflictStrategy.KEEP_NEWEST,
+    val enabled: Boolean = true
 )
 
 data class SyncReport(
@@ -58,10 +61,27 @@ data class SyncReport(
     }
 }
 
+data class SyncHistoryEntry(
+    val id: String = UUID.randomUUID().toString(),
+    val ruleId: String,
+    val ruleName: String,
+    val timestampMs: Long,
+    val durationMs: Long,
+    val copied: Int,
+    val updated: Int,
+    val skipped: Int,
+    val deleted: Int,
+    val bytesTransferred: Long,
+    val errors: Int,
+    val summary: String,
+    val conflictStrategy: SyncConflictStrategy = SyncConflictStrategy.KEEP_NEWEST
+)
+
 object FolderSyncEngine {
     private const val PREFS_NAME = "filo_folder_sync"
     private const val KEY_RULES = "sync_rules_json"
-    private const val UNIQUE_WORK_NAME = "filo_periodic_folder_sync"
+    private const val KEY_HISTORY = "sync_history_json"
+    private const val MAX_HISTORY_ENTRIES = 50
 
     fun loadRules(context: Context): List<FolderSyncRule> {
         val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -71,6 +91,13 @@ object FolderSyncEngine {
             buildList {
                 for (i in 0 until arr.length()) {
                     val o = arr.getJSONObject(i)
+                    val conflictPolicy = runCatching { ConflictPolicy.valueOf(o.optString("conflict")) }
+                        .getOrDefault(ConflictPolicy.KEEP_NEWER)
+                    val parsedStrategy = o.optString("conflictStrategy", "")
+                        .takeIf { it.isNotBlank() }
+                        ?.let { rawStrategy ->
+                            runCatching { SyncConflictStrategy.valueOf(rawStrategy) }.getOrNull()
+                        }
                     add(
                         FolderSyncRule(
                             id = o.optString("id", UUID.randomUUID().toString()),
@@ -78,10 +105,12 @@ object FolderSyncEngine {
                             sourcePath = o.optString("src"),
                             destPath = o.optString("dst"),
                             mode = runCatching { SyncMode.valueOf(o.optString("mode")) }.getOrDefault(SyncMode.ONE_WAY),
-                            conflictPolicy = runCatching { ConflictPolicy.valueOf(o.optString("conflict")) }.getOrDefault(ConflictPolicy.KEEP_NEWER),
+                            conflictPolicy = conflictPolicy,
                             schedule = runCatching { SyncSchedule.valueOf(o.optString("schedule")) }.getOrDefault(SyncSchedule.OFF),
                             lastSyncMs = o.optLong("lastSyncMs", 0L),
-                            lastSummary = o.optString("lastSummary", "")
+                            lastSummary = o.optString("lastSummary", ""),
+                            conflictStrategy = parsedStrategy ?: conflictPolicy.toStrategy(),
+                            enabled = o.optBoolean("enabled", true)
                         )
                     )
                 }
@@ -90,6 +119,11 @@ object FolderSyncEngine {
     }
 
     fun saveRules(context: Context, rules: List<FolderSyncRule>) {
+        persistRules(context, rules)
+        rescheduleWorker(context, rules)
+    }
+
+    internal fun persistRules(context: Context, rules: List<FolderSyncRule>) {
         val arr = JSONArray()
         rules.forEach { r ->
             arr.put(
@@ -100,9 +134,11 @@ object FolderSyncEngine {
                     put("dst", r.destPath)
                     put("mode", r.mode.name)
                     put("conflict", r.conflictPolicy.name)
+                    put("conflictStrategy", r.conflictStrategy.name)
                     put("schedule", r.schedule.name)
                     put("lastSyncMs", r.lastSyncMs)
                     put("lastSummary", r.lastSummary)
+                    put("enabled", r.enabled)
                 }
             )
         }
@@ -110,18 +146,112 @@ object FolderSyncEngine {
             .edit()
             .putString(KEY_RULES, arr.toString())
             .apply()
-        rescheduleWorker(context, rules)
     }
 
     fun rescheduleWorker(context: Context, rules: List<FolderSyncRule>) {
-        val wm = WorkManager.getInstance(context.applicationContext)
-        val minHours = rules.map { it.schedule.hours }.filter { it > 0L }.minOrNull()
+        val minHours = rules
+            .filter { it.enabled && it.schedule != SyncSchedule.OFF }
+            .map { it.schedule.hours }
+            .filter { it > 0L }
+            .minOrNull()
         if (minHours == null) {
-            wm.cancelUniqueWork(UNIQUE_WORK_NAME)
+            FolderSyncWorker.cancelPeriodicSync(context)
         } else {
-            val req = PeriodicWorkRequestBuilder<FolderSyncWorker>(minHours, TimeUnit.HOURS).build()
-            wm.enqueueUniquePeriodicWork(UNIQUE_WORK_NAME, ExistingPeriodicWorkPolicy.UPDATE, req)
+            FolderSyncWorker.schedulePeriodicSync(context, minHours)
         }
+    }
+
+    fun getHistory(context: Context): List<SyncHistoryEntry> {
+        val raw = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .getString(KEY_HISTORY, null) ?: return emptyList()
+        return runCatching {
+            val arr = JSONArray(raw)
+            buildList {
+                for (i in 0 until arr.length()) {
+                    val o = arr.getJSONObject(i)
+                    add(
+                        SyncHistoryEntry(
+                            id = o.optString("id", UUID.randomUUID().toString()),
+                            ruleId = o.optString("ruleId", ""),
+                            ruleName = o.optString("ruleName", "Backup"),
+                            timestampMs = o.optLong("timestampMs", 0L),
+                            durationMs = o.optLong("durationMs", 0L),
+                            copied = o.optInt("copied", 0),
+                            updated = o.optInt("updated", 0),
+                            skipped = o.optInt("skipped", 0),
+                            deleted = o.optInt("deleted", 0),
+                            bytesTransferred = o.optLong("bytesTransferred", 0L),
+                            errors = o.optInt("errors", 0),
+                            summary = o.optString("summary", ""),
+                            conflictStrategy = runCatching {
+                                SyncConflictStrategy.valueOf(o.optString("conflictStrategy"))
+                            }.getOrDefault(SyncConflictStrategy.KEEP_NEWEST)
+                        )
+                    )
+                }
+            }
+        }.getOrDefault(emptyList())
+    }
+
+    fun clearHistory(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .remove(KEY_HISTORY)
+            .apply()
+    }
+
+    fun recordHistory(context: Context, entry: SyncHistoryEntry) {
+        val merged = (listOf(entry) + getHistory(context)).take(MAX_HISTORY_ENTRIES)
+        val arr = JSONArray()
+        merged.forEach { e ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", e.id)
+                    put("ruleId", e.ruleId)
+                    put("ruleName", e.ruleName)
+                    put("timestampMs", e.timestampMs)
+                    put("durationMs", e.durationMs)
+                    put("copied", e.copied)
+                    put("updated", e.updated)
+                    put("skipped", e.skipped)
+                    put("deleted", e.deleted)
+                    put("bytesTransferred", e.bytesTransferred)
+                    put("errors", e.errors)
+                    put("summary", e.summary)
+                    put("conflictStrategy", e.conflictStrategy.name)
+                }
+            )
+        }
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit()
+            .putString(KEY_HISTORY, arr.toString())
+            .apply()
+    }
+
+    suspend fun runSync(context: Context, rule: FolderSyncRule, dryRun: Boolean = false): SyncReport {
+        val startMs = System.currentTimeMillis()
+        val report = runSync(rule, dryRun)
+        if (!dryRun) {
+            val finishedMs = System.currentTimeMillis()
+            recordHistory(
+                context,
+                SyncHistoryEntry(
+                    ruleId = rule.id,
+                    ruleName = rule.name,
+                    timestampMs = finishedMs,
+                    durationMs = (finishedMs - startMs).coerceAtLeast(0L),
+                    copied = report.toCopy,
+                    updated = report.toUpdate,
+                    skipped = report.toSkip,
+                    deleted = report.toDelete,
+                    bytesTransferred = report.bytesTransferred,
+                    errors = report.errors,
+                    summary = report.summary(),
+                    conflictStrategy = resolveStrategy(rule)
+                )
+            )
+        }
+        return report
     }
 
     suspend fun runSync(rule: FolderSyncRule, dryRun: Boolean = false): SyncReport = withContext(Dispatchers.IO) {
@@ -132,6 +262,7 @@ object FolderSyncEngine {
         }
         if (!dryRun && !dstRoot.exists()) dstRoot.mkdirs()
 
+        val strategy = resolveStrategy(rule)
         var toCopy = 0
         var toUpdate = 0
         var toSkip = 0
@@ -160,22 +291,48 @@ object FolderSyncEngine {
                     }.onFailure { errors++ }
                 }
             } else {
-                val shouldUpdate = when (rule.conflictPolicy) {
-                    ConflictPolicy.KEEP_NEWER -> src.lastModified() > dst.lastModified() + 1000L || src.length() != dst.length()
-                    ConflictPolicy.OVERWRITE -> true
-                    ConflictPolicy.SKIP_EXISTING -> false
-                }
-                if (shouldUpdate) {
-                    toUpdate++
-                    bytes += src.length()
-                    if (!dryRun) {
-                        runCatching {
-                            src.copyTo(dst, overwrite = true)
-                            dst.setLastModified(src.lastModified())
-                        }.onFailure { errors++ }
+                when (strategy) {
+                    SyncConflictStrategy.RENAME -> {
+                        val differs = kotlin.math.abs(src.lastModified() - dst.lastModified()) > 1000L ||
+                            src.length() != dst.length()
+                        if (differs) {
+                            val renamed = nextAvailableSibling(dst)
+                            seenRelative.add(renamed.relativeTo(dstRoot).path)
+                            toCopy++
+                            bytes += src.length()
+                            if (!dryRun) {
+                                runCatching {
+                                    renamed.parentFile?.mkdirs()
+                                    src.copyTo(renamed, overwrite = false)
+                                    renamed.setLastModified(src.lastModified())
+                                }.onFailure { errors++ }
+                            }
+                        } else {
+                            toSkip++
+                        }
                     }
-                } else {
-                    toSkip++
+                    SyncConflictStrategy.KEEP_NEWEST,
+                    SyncConflictStrategy.OVERWRITE,
+                    SyncConflictStrategy.SKIP -> {
+                        val shouldUpdate = when (strategy) {
+                            SyncConflictStrategy.KEEP_NEWEST -> src.lastModified() > dst.lastModified() + 1000L || src.length() != dst.length()
+                            SyncConflictStrategy.OVERWRITE -> true
+                            SyncConflictStrategy.SKIP -> false
+                            SyncConflictStrategy.RENAME -> false
+                        }
+                        if (shouldUpdate) {
+                            toUpdate++
+                            bytes += src.length()
+                            if (!dryRun) {
+                                runCatching {
+                                    src.copyTo(dst, overwrite = true)
+                                    dst.setLastModified(src.lastModified())
+                                }.onFailure { errors++ }
+                            }
+                        } else {
+                            toSkip++
+                        }
+                    }
                 }
             }
         }
@@ -195,22 +352,30 @@ object FolderSyncEngine {
 
         SyncReport(toCopy, toUpdate, toSkip, toDelete, bytes, errors)
     }
-}
 
-class FolderSyncWorker(
-    appContext: Context,
-    params: WorkerParameters
-) : CoroutineWorker(appContext, params) {
-    override suspend fun doWork(): Result {
-        val rules = FolderSyncEngine.loadRules(applicationContext)
-        val updated = rules.map { rule ->
-            if (rule.schedule == SyncSchedule.OFF) rule
-            else {
-                val report = FolderSyncEngine.runSync(rule, dryRun = false)
-                rule.copy(lastSyncMs = System.currentTimeMillis(), lastSummary = report.summary())
-            }
+    private fun resolveStrategy(rule: FolderSyncRule): SyncConflictStrategy =
+        if (rule.conflictStrategy != SyncConflictStrategy.KEEP_NEWEST) {
+            rule.conflictStrategy
+        } else {
+            rule.conflictPolicy.toStrategy()
         }
-        FolderSyncEngine.saveRules(applicationContext, updated)
-        return Result.success()
+
+    private fun ConflictPolicy.toStrategy(): SyncConflictStrategy = when (this) {
+        ConflictPolicy.KEEP_NEWER -> SyncConflictStrategy.KEEP_NEWEST
+        ConflictPolicy.OVERWRITE -> SyncConflictStrategy.OVERWRITE
+        ConflictPolicy.SKIP_EXISTING -> SyncConflictStrategy.SKIP
+    }
+
+    private fun nextAvailableSibling(target: File): File {
+        val parent = target.parentFile ?: File(".")
+        val base = target.nameWithoutExtension
+        val ext = target.extension
+        var index = 1
+        while (true) {
+            val candidateName = if (ext.isNotEmpty()) "$base ($index).$ext" else "$base ($index)"
+            val candidate = File(parent, candidateName)
+            if (!candidate.exists()) return candidate
+            index++
+        }
     }
 }
